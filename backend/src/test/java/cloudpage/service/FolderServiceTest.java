@@ -9,7 +9,6 @@ import cloudpage.dto.FolderDto;
 import cloudpage.dto.PageResponseDto;
 import cloudpage.dto.SearchFilter;
 import cloudpage.dto.SearchResult;
-import cloudpage.exceptions.FileDeletionException;
 import cloudpage.exceptions.InvalidPathException;
 import cloudpage.util.FileUtils;
 import java.io.ByteArrayInputStream;
@@ -17,7 +16,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.attribute.FileTime;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -188,57 +186,29 @@ class FolderServiceTest {
     assertFalse(Files.exists(tempDir.resolve(".trash")));
   }
 
-  // ── deleteFolder ─────────────────────────────────────────────────────────
+  // ── renameOrMoveFolder ───────────────────────────────────────────────────
 
   @Test
-  void deleteFolder_emptyFolder_deletesSuccessfully() throws IOException {
-    Files.createDirectory(tempDir.resolve("empty"));
-
-    folderService.deleteFolder(tempDir.toString(), "empty");
-
-    assertFalse(Files.exists(tempDir.resolve("empty")));
-  }
-
-  @Test
-  void deleteFolder_folderWithContents_deletesRecursively() throws IOException {
-    Path dir = Files.createDirectory(tempDir.resolve("full"));
-    Path sub = Files.createDirectory(dir.resolve("sub"));
-    Files.writeString(dir.resolve("file.txt"), "data");
-    Files.writeString(sub.resolve("nested.txt"), "nested");
-
-    folderService.deleteFolder(tempDir.toString(), "full");
-
-    assertFalse(Files.exists(tempDir.resolve("full")));
-  }
-
-  @Test
-  void deleteFolder_pathTraversal_throwsInvalidPathException() {
+  void moveFolder_refusesStorageRoot() {
     assertThrows(
         InvalidPathException.class,
-        () -> folderService.deleteFolder(tempDir.toString(), "../../etc"));
+        () -> folderService.moveFolder(tempDir.toString(), ".", "new-root"));
+    assertTrue(Files.isDirectory(tempDir));
   }
 
   @Test
-  void deleteFolder_rootUserFolderProvided_throwsFileDeletionException() throws IOException {
-    Path rootPath = Paths.get(tempDir.toString(), ".", "testDir");
-    Files.createFile(rootPath);
-    assertThrows(
-        FileDeletionException.class, () -> folderService.deleteFolder(rootPath.toString(), "."));
-  }
-
-  @Test
-  void deleteFolder_trashPath_throwsInvalidPathException() throws IOException {
+  void moveFolder_refusesAliasIntoTrash() throws IOException {
+    Path source = Files.createDirectory(tempDir.resolve("source"));
     Path trash = Files.createDirectory(tempDir.resolve(".trash"));
-    Path trashedFile = Files.writeString(trash.resolve("trashed-file"), "data");
+    Files.createSymbolicLink(tempDir.resolve("alias"), trash);
 
     assertThrows(
-        InvalidPathException.class, () -> folderService.deleteFolder(tempDir.toString(), ".trash"));
+        InvalidPathException.class,
+        () -> folderService.moveFolder(tempDir.toString(), "source", "alias/source"));
 
-    assertTrue(Files.isDirectory(trash));
-    assertTrue(Files.exists(trashedFile));
+    assertTrue(Files.exists(source));
+    assertTrue(Files.notExists(trash.resolve("source")));
   }
-
-  // ── renameOrMoveFolder ───────────────────────────────────────────────────
 
   @Test
   void moveFolder_occupiedDestination_preservesBothFolders() throws IOException {

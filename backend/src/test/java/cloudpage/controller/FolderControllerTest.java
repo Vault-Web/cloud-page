@@ -17,6 +17,7 @@ import cloudpage.ratelimit.RateLimitFilter;
 import cloudpage.security.JwtAuthFilter;
 import cloudpage.security.JwtUtil;
 import cloudpage.service.FolderService;
+import cloudpage.service.TrashService;
 import cloudpage.service.UserService;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -44,6 +45,7 @@ class FolderControllerTest {
 
   @MockitoBean private FolderService folderService;
   @MockitoBean private UserService userService;
+  @MockitoBean private TrashService trashService;
   @MockitoBean private JwtAuthFilter jwtAuthFilter;
   @MockitoBean private JwtUtil jwtUtil;
   @MockitoBean private RateLimitFilter rateLimitFilter;
@@ -184,7 +186,7 @@ class FolderControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.name").value("root"));
 
-    verify(folderService).deleteFolder(tempDir.toString(), "oldDir");
+    verify(trashService).moveFolderToTrash(tempDir.toString(), "user-1", "oldDir");
     verify(folderService).getFolderTree(tempDir.toString(), false);
   }
 
@@ -200,7 +202,7 @@ class FolderControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.name").value("root"));
 
-    verify(folderService).deleteFolder(tempDir.toString(), "oldDir");
+    verify(trashService).moveFolderToTrash(tempDir.toString(), "user-1", "oldDir");
     verify(folderService).getFolderTree(tempDir.toString(), true);
   }
 

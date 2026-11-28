@@ -73,33 +73,12 @@ public final class FileUtils {
    * @throws InvalidPathException if the path resolves outside the user's root directory
    */
   public static Path validateAndResolvePathWithinRoot(Path rootReal, Path path) throws IOException {
-    Path pathReal;
-
-    // If path exists, resolve symlinks to get the real path
-    if (Files.exists(path)) {
-      pathReal = path.toRealPath().normalize();
-    } else {
-      // For non-existent paths, resolve the parent if it exists
-      Path parent = path.getParent();
-      if (parent != null && Files.exists(parent)) {
-        Path parentReal = parent.toRealPath().normalize();
-        // Check if the resolved parent is within root
-        if (!parentReal.startsWith(rootReal)) {
-          throw new InvalidPathException("Path traversal attempt detected: " + path);
-        }
-        // Construct the child path from the resolved parent
-        Path fileName = path.getFileName();
-        if (fileName != null) {
-          pathReal = parentReal.resolve(fileName).normalize();
-        } else {
-          pathReal = parentReal;
-        }
-      } else {
-        // Parent doesn't exist or is null, validate using absolute path
-        // This is a fallback for edge cases
-        pathReal = path.toAbsolutePath().normalize();
-      }
+    Path requested = path.toAbsolutePath().normalize();
+    Path ancestor = requested;
+    while (Files.notExists(ancestor, LinkOption.NOFOLLOW_LINKS)) {
+      ancestor = ancestor.getParent();
     }
+    Path pathReal = ancestor.toRealPath().resolve(ancestor.relativize(requested)).normalize();
 
     if (!pathReal.startsWith(rootReal)) {
       throw new InvalidPathException("Path traversal attempt detected: " + path);
@@ -113,13 +92,20 @@ public final class FileUtils {
       throws IOException {
     Path source = Paths.get(rootPath, relativeSourcePath).normalize();
     Path target = Paths.get(rootPath, relativeDestinationPath).normalize();
-    validatePath(rootPath, source);
-    validatePath(rootPath, target);
     StorageQuotaLock.withLock(
         Paths.get(rootPath),
         () -> {
+          Path root = Paths.get(rootPath).toRealPath();
+          if (resolveActivePath(rootPath, relativeSourcePath).equals(root)) {
+            throw new InvalidPathException("Cannot move the storage root");
+          }
+          // A dangling link is still an occupied destination and must never be replaced.
+          if (!source.equals(target) && Files.isSymbolicLink(target)) {
+            throw new ResourceAlreadyExistsException(
+                "Destination already exists: " + relativeDestinationPath);
+          }
+          resolveActivePath(rootPath, relativeDestinationPath);
           try {
-            // Use the provider's non-replacing move instead of a separate existence check.
             Files.move(source, target);
           } catch (FileAlreadyExistsException e) {
             throw new ResourceAlreadyExistsException(
@@ -224,7 +210,7 @@ public final class FileUtils {
     try (Stream<Path> paths = Files.walk(path)) {
       return paths
           .filter(p -> !p.startsWith(trashPath))
-          .filter(Files::isRegularFile)
+          .filter(p -> Files.isRegularFile(p, LinkOption.NOFOLLOW_LINKS))
           .mapToLong(
               p -> {
                 try {

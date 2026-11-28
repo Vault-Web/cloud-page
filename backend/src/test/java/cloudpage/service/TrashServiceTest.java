@@ -6,11 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import cloudpage.exceptions.InvalidPathException;
 import cloudpage.exceptions.ResourceNotFoundException;
 import cloudpage.model.TrashEntry;
 import cloudpage.model.User;
@@ -28,6 +30,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -193,7 +197,7 @@ class TrashServiceTest {
     TrashEntry entry = new TrashEntry();
     entry.setId("old");
     entry.setUserId("user1");
-    entry.setDeletedAt(Instant.now());
+    entry.setDeletedAt(Instant.EPOCH);
 
     User user = new User();
     user.setId("user1");
@@ -201,10 +205,116 @@ class TrashServiceTest {
 
     when(trashEntryRepository.findByDeletedAtBefore(any())).thenReturn(List.of(entry));
     when(userRepository.findById("user1")).thenReturn(Optional.of(user));
+    when(trashEntryRepository.findByIdAndUserId("old", "user1")).thenReturn(Optional.of(entry));
 
     trashService.purgeExpired();
 
     assertFalse(Files.exists(trashDir.resolve("old")), "expired trash file should be deleted");
     verify(trashEntryRepository).delete(entry);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"", " ", ".", "a/..", ".trash", "../outside"})
+  void moveFolder_refusesPathsOutsideActiveFolders(String path) throws IOException {
+    Path trash = Files.createDirectory(tempDir.resolve(".trash"));
+    Path item = Files.writeString(trash.resolve("kept"), "existing trash");
+    Path active = Files.writeString(tempDir.resolve("active.txt"), "active file");
+
+    assertThrows(
+        InvalidPathException.class,
+        () -> trashService.moveFolderToTrash(tempDir.toString(), "user1", path));
+
+    assertEquals("existing trash", Files.readString(item));
+    assertEquals("active file", Files.readString(active));
+    verifyNoInteractions(trashEntryRepository);
+  }
+
+  @Test
+  void moveFolder_roundTripsNestedFilesAndEmptyDirectories() throws IOException {
+    Path folder = Files.createDirectory(tempDir.resolve("project"));
+    Path nested = Files.createDirectory(folder.resolve("nested"));
+    Files.createDirectory(nested.resolve("empty"));
+    Files.writeString(nested.resolve("note.txt"), "content");
+
+    trashService.moveFolderToTrash(tempDir.toString(), "user1", "project");
+
+    ArgumentCaptor<TrashEntry> captor = ArgumentCaptor.forClass(TrashEntry.class);
+    verify(trashEntryRepository).save(captor.capture());
+    TrashEntry entry = captor.getValue();
+    assertEquals(7, entry.getSizeBytes());
+    assertEquals("project", entry.getOriginalPath());
+    assertTrue(Files.notExists(folder));
+    assertEquals(0, FileUtils.calculateDirectorySize(tempDir));
+
+    when(trashEntryRepository.findByIdAndUserId(entry.getId(), "user1"))
+        .thenReturn(Optional.of(entry));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> trashService.restore(tempDir.toString(), "user1", entry.getId(), 0L));
+    trashService.restore(tempDir.toString(), "user1", entry.getId(), 1L);
+
+    assertEquals("content", Files.readString(nested.resolve("note.txt")));
+    assertTrue(Files.isDirectory(nested.resolve("empty")));
+    verify(trashEntryRepository).delete(entry);
+  }
+
+  @Test
+  void moveFolder_restoresWholeTreeWhenMetadataWriteFails() throws IOException {
+    Path folder = Files.createDirectory(tempDir.resolve("project"));
+    Path file = Files.writeString(folder.resolve("note.txt"), "content");
+    when(trashEntryRepository.save(any())).thenThrow(new IllegalStateException("db unavailable"));
+
+    assertThrows(
+        IllegalStateException.class,
+        () -> trashService.moveFolderToTrash(tempDir.toString(), "user1", "project"));
+
+    assertEquals("content", Files.readString(file));
+    try (var items = Files.list(tempDir.resolve(".trash"))) {
+      assertEquals(0, items.count());
+    }
+  }
+
+  @Test
+  void purge_retriesAnInterruptedDirectoryPurge() throws IOException {
+    Path trash = Files.createDirectory(tempDir.resolve(".trash"));
+    Path pending = Files.createDirectory(trash.resolve("dir.purging"));
+    Path contents = Files.createDirectories(pending.resolve("docs"));
+    Files.writeString(contents.resolve("remaining.txt"), "part of a pending purge");
+
+    TrashEntry entry = new TrashEntry();
+    entry.setId("dir");
+    entry.setUserId("user1");
+    entry.setOriginalPath("project");
+    when(trashEntryRepository.findByIdAndUserId("dir", "user1")).thenReturn(Optional.of(entry));
+
+    assertThrows(
+        ResourceNotFoundException.class,
+        () -> trashService.restore(tempDir.toString(), "user1", "dir", null));
+    trashService.purge(tempDir.toString(), "user1", "dir");
+
+    assertTrue(Files.notExists(pending));
+    assertTrue(Files.notExists(tempDir.resolve("project")));
+    verify(trashEntryRepository).delete(entry);
+  }
+
+  @Test
+  void restore_movesFolderBackToTrashWhenMetadataRemovalFails() throws IOException {
+    Path trash = Files.createDirectory(tempDir.resolve(".trash"));
+    Path contents = Files.createDirectories(trash.resolve("dir/nested"));
+    Files.writeString(contents.resolve("note.txt"), "content");
+
+    TrashEntry entry = new TrashEntry();
+    entry.setId("dir");
+    entry.setUserId("user1");
+    entry.setOriginalPath("project");
+    when(trashEntryRepository.findByIdAndUserId("dir", "user1")).thenReturn(Optional.of(entry));
+    doThrow(new IllegalStateException("db unavailable")).when(trashEntryRepository).delete(entry);
+
+    assertThrows(
+        IllegalStateException.class,
+        () -> trashService.restore(tempDir.toString(), "user1", "dir", null));
+
+    assertTrue(Files.notExists(tempDir.resolve("project")));
+    assertEquals("content", Files.readString(contents.resolve("note.txt")));
   }
 }
