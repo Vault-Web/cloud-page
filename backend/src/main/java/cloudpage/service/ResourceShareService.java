@@ -94,16 +94,8 @@ public class ResourceShareService {
 
     Path rootReal = Paths.get(owner.getRootFolderPath()).toRealPath().normalize();
     Path requested = parseRelativePath(path, "resource path");
-    rejectTrashPath(requested);
-    Path target = rootReal.resolve(requested).normalize();
-    FileUtils.validatePath(rootReal.toString(), target);
-    if (!Files.exists(target)) {
-      throw new ResourceNotFoundException("Resource", "Path", path);
-    }
-    Path targetReal = target.toRealPath().normalize();
-    if (!targetReal.startsWith(rootReal)) {
-      throw new InvalidPathException("Path traversal attempt detected: " + path);
-    }
+    FileUtils.rejectTrashPath(requested);
+    Path targetReal = FileUtils.resolveActivePath(rootReal.toString(), requested.toString());
 
     SharedResourceType type;
     if (Files.isRegularFile(targetReal)) {
@@ -128,6 +120,7 @@ public class ResourceShareService {
             owner.getId(), recipient.getId(), share.getRelativePath());
     if (existing.isPresent()) {
       ResourceShare activeShare = existing.get();
+      activeShare.setResourceType(type);
       activeShare.setPermissions(new HashSet<>(permissions));
       return toDto(shareRepository.save(activeShare), owner, recipient);
     }
@@ -154,24 +147,38 @@ public class ResourceShareService {
             .flatMap(Optional::stream)
             .collect(Collectors.toMap(User::getId, Function.identity()));
     return shares.stream()
-        // Hide shares whose underlying file/folder the owner has since deleted or
-        // moved, so the recipient's list stays in sync with reality.
-        .filter(share -> targetStillExists(share, owners.get(share.getOwnerId())))
+        .filter(share -> hasActiveTarget(share, owners.get(share.getOwnerId())))
         .map(share -> toDto(share, owners.get(share.getOwnerId()), recipient))
         .toList();
   }
 
-  /** A share whose owner is gone counts as missing, like one whose target was deleted. */
-  private boolean targetStillExists(ResourceShare share, User owner) {
+  private boolean hasActiveTarget(ResourceShare share, User owner) {
     if (owner == null) {
       return false;
     }
     try {
       Path ownerRoot = Paths.get(owner.getRootFolderPath()).toRealPath().normalize();
-      Path target = ownerRoot.resolve(share.getRelativePath()).normalize();
-      return target.startsWith(ownerRoot) && Files.exists(target);
+      return activeShareRoot(ownerRoot, share).isPresent();
     } catch (RuntimeException | IOException exception) {
       return false;
+    }
+  }
+
+  /** A grant stores a canonical path and the resource type selected by the owner. */
+  private Optional<Path> activeShareRoot(Path ownerRoot, ResourceShare share) {
+    try {
+      Path target = FileUtils.resolveActivePath(ownerRoot.toString(), share.getRelativePath());
+      if (!target.equals(ownerRoot.resolve(share.getRelativePath()).normalize())) {
+        return Optional.empty();
+      }
+      boolean matchesType =
+          switch (share.getResourceType()) {
+            case FILE -> Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS);
+            case FOLDER -> Files.isDirectory(target, LinkOption.NOFOLLOW_LINKS);
+          };
+      return matchesType ? Optional.of(target) : Optional.empty();
+    } catch (InvalidPathException | java.nio.file.InvalidPathException | IOException exception) {
+      return Optional.empty();
     }
   }
 
@@ -382,17 +389,12 @@ public class ResourceShareService {
 
     User owner = findUser(share.getOwnerId());
     Path ownerRoot = Paths.get(owner.getRootFolderPath()).toRealPath().normalize();
-    Path sharedRoot = ownerRoot.resolve(share.getRelativePath()).normalize();
-    if (!Files.exists(sharedRoot)) {
-      throw new ResourceNotFoundException("Shared resource", "id", shareId);
-    }
-    sharedRoot = sharedRoot.toRealPath().normalize();
-    if (!sharedRoot.startsWith(ownerRoot)) {
-      throw new ResourceNotFoundException("Shared resource", "id", shareId);
-    }
+    Path sharedRoot =
+        activeShareRoot(ownerRoot, share)
+            .orElseThrow(() -> new ResourceNotFoundException("Shared resource", "id", shareId));
 
     Path child = parseRelativePath(childPath, "shared child path");
-    rejectTrashPath(child);
+    FileUtils.rejectTrashPath(child);
     if (share.getResourceType() == SharedResourceType.FILE
         && childPath != null
         && !childPath.isBlank()) {
@@ -402,8 +404,15 @@ public class ResourceShareService {
     if (!target.startsWith(sharedRoot) || !Files.exists(target)) {
       throw new ResourceNotFoundException("Shared resource", "path", childPath);
     }
-    Path targetReal = target.toRealPath().normalize();
-    if (!targetReal.startsWith(sharedRoot) || !targetReal.startsWith(ownerRoot)) {
+    Path targetReal;
+    try {
+      targetReal =
+          FileUtils.resolveActivePath(
+              ownerRoot.toString(), ownerRoot.relativize(target).toString());
+    } catch (InvalidPathException exception) {
+      throw new ResourceNotFoundException("Shared resource", "path", childPath);
+    }
+    if (!targetReal.startsWith(sharedRoot)) {
       throw new ResourceNotFoundException("Shared resource", "path", childPath);
     }
     return new ResolvedShare(
@@ -457,14 +466,6 @@ public class ResourceShareService {
         || ".".equals(name)
         || "..".equals(name)) {
       throw new IllegalArgumentException("Invalid name: " + name);
-    }
-  }
-
-  private void rejectTrashPath(Path path) {
-    for (Path part : path) {
-      if (FileUtils.TRASH_DIR.equals(part.toString())) {
-        throw new InvalidPathException("Trash resources cannot be shared or accessed");
-      }
     }
   }
 

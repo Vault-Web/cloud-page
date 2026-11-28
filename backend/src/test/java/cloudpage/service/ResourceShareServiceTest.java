@@ -112,6 +112,23 @@ class ResourceShareServiceTest {
   }
 
   @Test
+  void explicitlySharingTheCurrentResourceUpdatesItsRecordedType() throws Exception {
+    Files.createDirectory(ownerRoot.resolve("photos"));
+    Files.createSymbolicLink(ownerRoot.resolve("album"), Path.of("photos"));
+    ResourceShare existing = share("existing-share", "photos", SharedResourceType.FILE);
+    when(shareRepository.findByOwnerIdAndRecipientIdAndRelativePathAndRevokedAtIsNull(
+            "owner-1", "recipient-1", "photos"))
+        .thenReturn(Optional.of(existing));
+
+    var dto = service.create(owner, "album", "bob", Set.of(SharePermission.VIEW));
+
+    assertEquals("existing-share", dto.id());
+    assertEquals("photos", dto.relativePath());
+    assertEquals(SharedResourceType.FOLDER, dto.resourceType());
+    verify(shareRepository).save(existing);
+  }
+
+  @Test
   void ownerCannotSharePathOutsideTheirRoot() throws Exception {
     Path outside = Files.createTempFile("outside-share", ".txt");
     try {
@@ -438,6 +455,31 @@ class ResourceShareServiceTest {
     assertEquals("share-kept", received.get(0).id());
     // Two shares from the same owner must not cost four user lookups.
     verify(userRepository, times(1)).findById("owner-1");
+  }
+
+  @Test
+  void memberShareRequiresTheRecordedResourceTypeInActiveStorage() throws Exception {
+    Files.createDirectory(ownerRoot.resolve("formerly-a-file"));
+    Files.createDirectories(ownerRoot.resolve(".trash"));
+    Files.writeString(ownerRoot.resolve(".trash/retired.txt"), "retired");
+    Files.writeString(ownerRoot.resolve("current.txt"), "current");
+    Files.createSymbolicLink(ownerRoot.resolve("old-path.txt"), Path.of("current.txt"));
+    ResourceShare wrongType = share("changed", "formerly-a-file", SharedResourceType.FILE);
+    ResourceShare retired = share("retired", ".trash/retired.txt", SharedResourceType.FILE);
+    ResourceShare redirected = share("redirected", "old-path.txt", SharedResourceType.FILE);
+    when(shareRepository.findByRecipientIdAndRevokedAtIsNullOrderByCreatedAtDesc("recipient-1"))
+        .thenReturn(List.of(wrongType, retired, redirected));
+    when(shareRepository.findByIdAndRecipientIdAndRevokedAtIsNull("changed", "recipient-1"))
+        .thenReturn(Optional.of(wrongType));
+    when(shareRepository.findByIdAndRecipientIdAndRevokedAtIsNull("retired", "recipient-1"))
+        .thenReturn(Optional.of(retired));
+
+    assertTrue(service.listReceived(recipient).isEmpty());
+    assertThrows(
+        ResourceNotFoundException.class, () -> service.listFolder("changed", recipient, ""));
+    assertThrows(
+        ResourceNotFoundException.class,
+        () -> service.resolveFile("retired", recipient, "", SharePermission.VIEW));
   }
 
   private ResourceShare share(String id, String path, SharedResourceType type) {
