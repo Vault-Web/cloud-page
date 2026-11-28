@@ -248,11 +248,9 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/controller/FolderController.html#deleteFolder(java.lang.String,boolean)" class="member-name-link">deleteFolder(String, boolean)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/FolderController.html" title="class in cloudpage.controller">FolderController</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="cloudpage/service/FolderService.html#deleteFolder(java.lang.String,java.lang.String)" class="member-name-link">deleteFolder(String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/FolderService.html" title="class in cloudpage.service">FolderService</a></dt>
-<dd>&nbsp;</dd>
 <dt><a href="cloudpage/service/ResourceShareService.html#deleteInShare(java.lang.String,cloudpage.model.User,java.lang.String)" class="member-name-link">deleteInShare(String, User, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/ResourceShareService.html" title="class in cloudpage.service">ResourceShareService</a></dt>
 <dd>
-<div class="block">Deletes a file or folder inside a share.</div>
+<div class="block">Moves a child of an editable share to the owner's trash.</div>
 </dd>
 <dt><a href="cloudpage/controller/SecureSendController.html#describe(java.lang.String)" class="member-name-link">describe(String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/SecureSendController.html" title="class in cloudpage.controller">SecureSendController</a></dt>
 <dd>&nbsp;</dd>
@@ -782,9 +780,13 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/service/FolderService.html#moveFolder(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">moveFolder(String, String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/FolderService.html" title="class in cloudpage.service">FolderService</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="cloudpage/service/TrashService.html#moveFolderToTrash(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">moveFolderToTrash(String, String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/TrashService.html" title="class in cloudpage.service">TrashService</a></dt>
+<dd>
+<div class="block">Moves an entire directory, including empty subdirectories, into the user's trash.</div>
+</dd>
 <dt><a href="cloudpage/service/TrashService.html#moveToTrash(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">moveToTrash(String, String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/TrashService.html" title="class in cloudpage.service">TrashService</a></dt>
 <dd>
-<div class="block">Moves a file into the user's trash instead of deleting it permanently.</div>
+<div class="block">Moves a file into the owning user's trash.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:N">N</h2>
@@ -888,11 +890,11 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/service/TrashService.html#purge(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">purge(String, String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/TrashService.html" title="class in cloudpage.service">TrashService</a></dt>
 <dd>
-<div class="block">Permanently removes a single file from the user's trash.</div>
+<div class="block">Permanently removes an item from the owning user's trash.</div>
 </dd>
 <dt><a href="cloudpage/service/TrashService.html#purgeExpired()" class="member-name-link">purgeExpired()</a> - Method in class cloudpage.service.<a href="cloudpage/service/TrashService.html" title="class in cloudpage.service">TrashService</a></dt>
 <dd>
-<div class="block">Permanently removes every trashed file whose retention period has elapsed.</div>
+<div class="block">Permanently removes expired trash entries on the configured schedule.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:R">R</h2>
@@ -1053,7 +1055,7 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/service/TrashService.html#restore(java.lang.String,java.lang.String,java.lang.String,java.lang.Long)" class="member-name-link">restore(String, String, String, Long)</a> - Method in class cloudpage.service.<a href="cloudpage/service/TrashService.html" title="class in cloudpage.service">TrashService</a></dt>
 <dd>
-<div class="block">Restores a trashed file back to its original location, recreating parent folders if needed.</div>
+<div class="block">Restores an item and all of its contents to its original location.</div>
 </dd>
 <dt><a href="cloudpage/ratelimit/RateLimitDecision.html#retryAfterSeconds()" class="member-name-link">retryAfterSeconds()</a> - Method in record class cloudpage.ratelimit.<a href="cloudpage/ratelimit/RateLimitDecision.html" title="class in cloudpage.ratelimit">RateLimitDecision</a></dt>
 <dd>
@@ -1302,7 +1304,7 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/model/TrashEntry.html" class="type-name-link" title="class in cloudpage.model">TrashEntry</a> - Class in <a href="cloudpage/model/package-summary.html">cloudpage.model</a></dt>
 <dd>
-<div class="block">A file that has been soft-deleted into a user's trash.</div>
+<div class="block">A file or folder that has been soft-deleted into a user's trash.</div>
 </dd>
 <dt><a href="cloudpage/model/TrashEntry.html#%3Cinit%3E()" class="member-name-link">TrashEntry()</a> - Constructor for class cloudpage.model.<a href="cloudpage/model/TrashEntry.html" title="class in cloudpage.model">TrashEntry</a></dt>
 <dd>&nbsp;</dd>
