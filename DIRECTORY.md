@@ -44,6 +44,7 @@
           - 📄 [SecureSendResource.java](backend/src/main/java/cloudpage/dto/SecureSendResource.java)
           - 📄 [SharedFileResource.java](backend/src/main/java/cloudpage/dto/SharedFileResource.java)
           - 📄 [SharedFolderResource.java](backend/src/main/java/cloudpage/dto/SharedFolderResource.java)
+          - 📄 [StorageQuotaDto.java](backend/src/main/java/cloudpage/dto/StorageQuotaDto.java)
           - 📄 [TrashEntryDto.java](backend/src/main/java/cloudpage/dto/TrashEntryDto.java)
           - 📄 [UploadResultDto.java](backend/src/main/java/cloudpage/dto/UploadResultDto.java)
         - 📁 **exceptions**
@@ -58,6 +59,7 @@
           - 📄 [ResourceNotFoundException.java](backend/src/main/java/cloudpage/exceptions/ResourceNotFoundException.java)
           - 📄 [SecureSendUnavailableException.java](backend/src/main/java/cloudpage/exceptions/SecureSendUnavailableException.java)
           - 📄 [ShareAccessDeniedException.java](backend/src/main/java/cloudpage/exceptions/ShareAccessDeniedException.java)
+          - 📄 [StorageQuotaExceededException.java](backend/src/main/java/cloudpage/exceptions/StorageQuotaExceededException.java)
           - 📄 [UnauthorizedAccessException.java](backend/src/main/java/cloudpage/exceptions/UnauthorizedAccessException.java)
         - 📁 **model**
           - 📄 [Comment.java](backend/src/main/java/cloudpage/model/Comment.java)
