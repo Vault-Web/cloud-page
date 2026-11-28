@@ -92,7 +92,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">StorageQuotaLock</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Serializes active-storage quota checks and writes per real user root in this JVM.</div>
+<div class="block">Serializes active-storage quota checks, reads and writes per real user root in this JVM.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -106,8 +106,11 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Class</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static interface&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="StorageQuotaLock.Write.html" class="type-name-link" title="interface in cloudpage.util">StorageQuotaLock.Write</a></code></div>
+<div class="col-second even-row-color"><code><a href="StorageQuotaLock.Operation.html" class="type-name-link" title="interface in cloudpage.util">StorageQuotaLock.Operation</a>&lt;<a href="StorageQuotaLock.Operation.html" title="type parameter in StorageQuotaLock.Operation">T</a>&gt;</code></div>
 <div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>static interface&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="StorageQuotaLock.Write.html" class="type-name-link" title="interface in cloudpage.util">StorageQuotaLock.Write</a></code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
 </div>
 </section>
 </li>
@@ -125,7 +128,11 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#withLock(java.nio.file.Path,cloudpage.util.StorageQuotaLock.Write)" class="member-name-link">withLock</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;root,
  <a href="StorageQuotaLock.Write.html" title="interface in cloudpage.util">StorageQuotaLock.Write</a>&nbsp;write)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static &lt;T&gt;&nbsp;T</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#withLockResult(java.nio.file.Path,cloudpage.util.StorageQuotaLock.Operation)" class="member-name-link">withLockResult</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;root,
+ <a href="StorageQuotaLock.Operation.html" title="interface in cloudpage.util">StorageQuotaLock.Operation</a>&lt;T&gt;&nbsp;operation)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Includes waiters in the reference count so cleanup never creates two locks for one root.</div>
 </div>
 </div>
@@ -151,6 +158,18 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">withLock</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;root,
  <a href="StorageQuotaLock.Write.html" title="interface in cloudpage.util">StorageQuotaLock.Write</a>&nbsp;write)</span>
                      throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="withLockResult(java.nio.file.Path,cloudpage.util.StorageQuotaLock.Operation)">
+<h3>withLockResult</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name">withLockResult</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;root,
+ <a href="StorageQuotaLock.Operation.html" title="interface in cloudpage.util">StorageQuotaLock.Operation</a>&lt;T&gt;&nbsp;operation)</span>
+                            throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
 <div class="block">Includes waiters in the reference count so cleanup never creates two locks for one root.</div>
 <dl class="notes">
 <dt>Throws:</dt>
