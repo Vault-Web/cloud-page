@@ -5,9 +5,12 @@ import cloudpage.dto.FolderDto;
 import cloudpage.dto.PageResponseDto;
 import cloudpage.dto.SearchFilter;
 import cloudpage.dto.SearchResult;
+import cloudpage.dto.StorageQuotaDto;
 import cloudpage.service.FolderService;
 import cloudpage.service.TrashService;
 import cloudpage.service.UserService;
+import cloudpage.util.FileUtils;
+import cloudpage.util.StorageQuotaLock;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -15,6 +18,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -98,6 +102,29 @@ public class FolderController {
       throws IOException {
     var user = userService.getCurrentUser();
     return folderService.getDirectorySize(user.getRootFolderPath(), path);
+  }
+
+  @GetMapping(value = "/quota", produces = MediaType.APPLICATION_JSON_VALUE)
+  @Operation(summary = "Get the current user's active storage usage and limit")
+  @ApiResponse(responseCode = "200", description = "Storage usage and limit in bytes")
+  @ApiResponse(
+      responseCode = "401",
+      description = "Missing or invalid bearer token",
+      content = @Content)
+  @ApiResponse(
+      responseCode = "429",
+      description = "Listing rate limit exceeded",
+      content = @Content)
+  public StorageQuotaDto getStorageQuota() throws IOException {
+    var user = userService.getCurrentUser();
+    Path root = Path.of(user.getRootFolderPath());
+    long usedBytes =
+        Files.exists(root)
+            ? StorageQuotaLock.withLockResult(root, () -> FileUtils.calculateDirectorySize(root))
+            : 0;
+    Long quotaMb = user.getStorageQuotaMb();
+    return new StorageQuotaDto(
+        usedBytes, quotaMb == null ? null : FileUtils.storageQuotaBytes(quotaMb));
   }
 
   @GetMapping("/path")

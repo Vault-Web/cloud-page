@@ -4,11 +4,13 @@ import cloudpage.dto.ChecksumDto;
 import cloudpage.dto.FileResource;
 import cloudpage.dto.UploadResultDto;
 import cloudpage.exceptions.FileNotFoundException;
+import cloudpage.exceptions.StorageQuotaExceededException;
 import cloudpage.service.FileService;
 import cloudpage.service.FolderService;
 import cloudpage.service.TrashService;
 import cloudpage.service.UserService;
 import cloudpage.util.FileUtils;
+import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -41,6 +43,19 @@ public class FileController {
   private final TrashService trashService;
 
   @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  @ApiResponse(responseCode = "200", description = "Upload result")
+  @ApiResponse(
+      responseCode = "400",
+      description = "Invalid upload request or storage quota exceeded",
+      content = @Content(mediaType = MediaType.TEXT_PLAIN_VALUE, schema = @Schema(type = "string")),
+      headers =
+          @Header(
+              name = StorageQuotaExceededException.HEADER_NAME,
+              description = "Present when the upload exceeds the storage quota",
+              schema =
+                  @Schema(
+                      type = "string",
+                      allowableValues = StorageQuotaExceededException.ERROR_CODE)))
   public UploadResultDto uploadFile(
       @RequestParam String folderPath,
       @RequestParam MultipartFile file,

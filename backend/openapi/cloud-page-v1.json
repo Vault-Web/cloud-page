@@ -815,6 +815,23 @@
         },
         "type" : "object"
       },
+      "StorageQuotaDto" : {
+        "properties" : {
+          "quotaBytes" : {
+            "description" : "Storage limit in bytes, or null when unlimited",
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "usedBytes" : {
+            "description" : "Active storage usage in bytes, excluding Trash",
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "quotaBytes", "usedBytes" ],
+        "type" : "object"
+      },
       "StreamingResponseBody" : { },
       "TrashEntryDto" : {
         "properties" : {
@@ -1235,7 +1252,27 @@
                 }
               }
             },
-            "description" : "OK"
+            "description" : "Upload result"
+          },
+          "400" : {
+            "content" : {
+              "text/plain" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "Invalid upload request or storage quota exceeded",
+            "headers" : {
+              "X-Cloud-Error-Code" : {
+                "description" : "Present when the upload exceeds the storage quota",
+                "schema" : {
+                  "enum" : [ "STORAGE_QUOTA_EXCEEDED" ],
+                  "type" : "string"
+                },
+                "style" : "simple"
+              }
+            }
           }
         },
         "tags" : [ "file-controller" ]
@@ -1565,6 +1602,31 @@
             "description" : "OK"
           }
         },
+        "tags" : [ "folder-controller" ]
+      }
+    },
+    "/api/folders/quota" : {
+      "get" : {
+        "operationId" : "getStorageQuota",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StorageQuotaDto"
+                }
+              }
+            },
+            "description" : "Storage usage and limit in bytes"
+          },
+          "401" : {
+            "description" : "Missing or invalid bearer token"
+          },
+          "429" : {
+            "description" : "Listing rate limit exceeded"
+          }
+        },
+        "summary" : "Get the current user's active storage usage and limit",
         "tags" : [ "folder-controller" ]
       }
     },

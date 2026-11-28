@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import cloudpage.exceptions.InvalidPathException;
 import cloudpage.exceptions.ResourceAlreadyExistsException;
+import cloudpage.exceptions.StorageQuotaExceededException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -208,12 +209,12 @@ class FileUtilsTest {
   // ── validateAdditionalStorageWithinQuota ────────────────────────────────
 
   @Test
-  void validateAdditionalStorageWithinQuota_exceedsQuota_throwsIllegalArgumentException()
+  void validateAdditionalStorageWithinQuota_exceedsQuota_throwsStorageQuotaExceededException()
       throws IOException {
     Files.write(tempDir.resolve("existing.txt"), new byte[1024 * 1024]);
 
     assertThrows(
-        IllegalArgumentException.class,
+        StorageQuotaExceededException.class,
         () -> FileUtils.validateStorageSizeWithinQuota(tempDir.toString(), 1, 1L));
   }
 
