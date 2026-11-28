@@ -16,6 +16,7 @@ import cloudpage.exceptions.ShareAccessDeniedException;
 import cloudpage.model.ResourceShare;
 import cloudpage.model.SharePermission;
 import cloudpage.model.SharedResourceType;
+import cloudpage.model.TrashEntry;
 import cloudpage.model.User;
 import cloudpage.repository.ResourceShareRepository;
 import cloudpage.repository.TrashEntryRepository;
@@ -34,6 +35,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
@@ -378,17 +380,11 @@ class ResourceShareServiceTest {
                             .equals("project/report.pdf")));
   }
 
-  /**
-   * Documents current, intentional behavior rather than a gap this fix introduces: folders have no
-   * trash mechanism anywhere in this codebase yet (an owner's own folder delete via
-   * FolderController hard-deletes too), so deleting a folder inside a share still hard-deletes,
-   * consistent with what the owner's own delete does today. Building folder-level trash is
-   * separate, larger follow-up work, not something this fix silently expands into.
-   */
   @Test
-  void deletingAFolderInsideAShareStillHardDeletes_matchingCurrentOwnerBehavior() throws Exception {
+  void deletingAFolderInsideAShareMovesTheTreeToTheOwnersTrash() throws Exception {
     Path project = Files.createDirectory(ownerRoot.resolve("project"));
-    Files.createDirectory(project.resolve("subfolder"));
+    Path subfolder = Files.createDirectory(project.resolve("subfolder"));
+    Files.writeString(subfolder.resolve("notes.txt"), "project notes");
     ResourceShare share = share("share-1", "project", SharedResourceType.FOLDER);
     share.setPermissions(Set.of(SharePermission.VIEW, SharePermission.EDIT));
     when(shareRepository.findByIdAndRecipientIdAndRevokedAtIsNull("share-1", "recipient-1"))
@@ -396,11 +392,13 @@ class ResourceShareServiceTest {
 
     service.deleteInShare("share-1", recipient, "subfolder");
 
-    assertTrue(Files.notExists(project.resolve("subfolder")));
-    assertTrue(
-        Files.notExists(ownerRoot.resolve(".trash")),
-        "no trash entry should be created for a folder — that mechanism does not exist yet");
-    verify(trashEntryRepository, times(0)).save(any());
+    assertTrue(Files.notExists(subfolder));
+    var captor = ArgumentCaptor.forClass(TrashEntry.class);
+    verify(trashEntryRepository).save(captor.capture());
+    var item = captor.getValue();
+    assertEquals(owner.getId(), item.getUserId());
+    Path trashed = ownerRoot.resolve(".trash").resolve(item.getId());
+    assertEquals("project notes", Files.readString(trashed.resolve("notes.txt")));
   }
 
   @Test

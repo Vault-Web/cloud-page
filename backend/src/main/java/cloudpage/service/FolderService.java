@@ -2,7 +2,6 @@ package cloudpage.service;
 
 import cloudpage.dto.*;
 import cloudpage.exceptions.FileAccessException;
-import cloudpage.exceptions.FileDeletionException;
 import cloudpage.exceptions.FileNotFoundException;
 import cloudpage.exceptions.InvalidPathException;
 import cloudpage.util.FileUtils;
@@ -290,30 +289,6 @@ public class FolderService {
     Path newFolder = parent.resolve(name).normalize();
     FileUtils.validatePath(rootPath, newFolder);
     return Files.createDirectory(newFolder);
-  }
-
-  public void deleteFolder(String rootPathString, String relativeFolderPath) throws IOException {
-    FileUtils.rejectTrashPath(Paths.get(relativeFolderPath).normalize());
-    Path rootPath = Paths.get(rootPathString).normalize();
-    Path folder = rootPath.resolve(relativeFolderPath).normalize();
-    FileUtils.validatePath(rootPathString, folder);
-    if (folder.equals(rootPath)) {
-      throw new FileDeletionException("Cannot delete root folder.");
-    }
-
-    try (var stream = Files.walk(folder)) {
-      stream
-          .sorted((a, b) -> b.compareTo(a))
-          .forEach(
-              p -> {
-                try {
-                  Files.delete(p);
-                } catch (IOException e) {
-                  throw new FileDeletionException(
-                      "Failed to delete: " + p + "with exception : " + e.getMessage());
-                }
-              });
-    }
   }
 
   public void moveFolder(String rootPath, String relativeSourcePath, String relativeDestinationPath)

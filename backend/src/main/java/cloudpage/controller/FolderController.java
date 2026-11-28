@@ -6,6 +6,7 @@ import cloudpage.dto.PageResponseDto;
 import cloudpage.dto.SearchFilter;
 import cloudpage.dto.SearchResult;
 import cloudpage.service.FolderService;
+import cloudpage.service.TrashService;
 import cloudpage.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -32,6 +33,7 @@ public class FolderController {
   private static final int MAX_SEARCH_RESULTS = 100;
   private final FolderService folderService;
   private final UserService userService;
+  private final TrashService trashService;
 
   @GetMapping
   public FolderDto getUserRootFolder(
@@ -156,7 +158,7 @@ public class FolderController {
       @RequestParam(required = false, defaultValue = "false") boolean includeChildCounts)
       throws IOException {
     var user = userService.getCurrentUser();
-    folderService.deleteFolder(user.getRootFolderPath(), folderPath);
+    trashService.moveFolderToTrash(user.getRootFolderPath(), user.getId(), folderPath);
     return folderService.getFolderTree(user.getRootFolderPath(), includeChildCounts);
   }
 

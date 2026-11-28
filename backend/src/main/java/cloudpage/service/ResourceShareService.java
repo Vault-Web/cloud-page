@@ -294,31 +294,13 @@ public class ResourceShareService {
     folderService.createFolder(resolved.ownerRoot().toString(), relativeParent, name);
   }
 
-  /**
-   * Deletes a file or folder inside a share. Requires EDIT. The share root itself cannot be deleted
-   * this way — that is the owner's resource, and the recipient's link to it is removed by revoking
-   * the share, not by erasing the data.
-   */
-  /**
-   * Deletes a file or folder inside a share. Requires EDIT.
-   *
-   * <p>Files are moved into the <b>owner's</b> trash, exactly as if the owner had deleted the file
-   * themselves — a recipient with EDIT access must not be able to destroy the owner's data with no
-   * recovery path. See the class-level note on folders below.
-   *
-   * <p><b>Folders are still hard-deleted here</b>, matching {@code FolderController}'s own delete
-   * endpoint for the owner's own folders: this codebase has no folder-level trash mechanism at all
-   * today ({@link TrashService#moveToTrash} only accepts a single regular file). Routing folder
-   * deletes through trash is real follow-up work — it needs a trash design that can hold a whole
-   * subtree, restore it, and account for its size against retention/quota — not a one-line change
-   * here, so it is intentionally out of scope for this fix rather than silently expanding it.
-   */
+  /** Moves a child of an editable share to the owner's trash. */
   public void deleteInShare(String shareId, User recipient, String childPath) throws IOException {
     ResolvedShare resolved = resolve(shareId, recipient, childPath, SharePermission.EDIT);
     requireInsideShare(resolved, "The shared resource itself cannot be deleted");
     String relative = resolved.ownerRoot().relativize(resolved.target()).toString();
     if (Files.isDirectory(resolved.target())) {
-      folderService.deleteFolder(resolved.ownerRoot().toString(), relative);
+      trashService.moveFolderToTrash(resolved.ownerRoot().toString(), resolved.ownerId(), relative);
     } else {
       trashService.moveToTrash(resolved.ownerRoot().toString(), resolved.ownerId(), relative);
     }
