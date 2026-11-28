@@ -12,6 +12,7 @@ import cloudpage.exceptions.FileNotFoundException;
 import cloudpage.exceptions.InvalidPathException;
 import cloudpage.exceptions.ResourceConflictException;
 import cloudpage.exceptions.ResourceNotFoundException;
+import cloudpage.exceptions.StorageQuotaExceededException;
 import cloudpage.model.User;
 import cloudpage.ratelimit.RateLimitFilter;
 import cloudpage.security.JwtAuthFilter;
@@ -80,7 +81,24 @@ class FileControllerTest {
   void uploadFile_missingFile_returns400() throws Exception {
     mockMvc
         .perform(multipart("/api/files/upload").param("folderPath", "docs"))
-        .andExpect(status().isBadRequest());
+        .andExpect(status().isBadRequest())
+        .andExpect(header().doesNotExist("X-Cloud-Error-Code"));
+  }
+
+  @Test
+  void uploadFile_exceedingStorageQuota_preservesTheResponseAndAddsAnErrorCode() throws Exception {
+    MockMultipartFile file =
+        new MockMultipartFile("file", "test.txt", "text/plain", new byte[] {1});
+    String message = "Storage limit of 0 MB would be exceeded";
+    when(fileService.uploadFile(eq(tempDir.toString()), eq("docs"), any(), any(), isNull()))
+        .thenThrow(new StorageQuotaExceededException(message));
+
+    mockMvc
+        .perform(multipart("/api/files/upload").file(file).param("folderPath", "docs"))
+        .andExpect(status().isBadRequest())
+        .andExpect(header().string("X-Cloud-Error-Code", "STORAGE_QUOTA_EXCEEDED"))
+        .andExpect(content().contentTypeCompatibleWith("text/plain"))
+        .andExpect(content().string(message));
   }
 
   @Test

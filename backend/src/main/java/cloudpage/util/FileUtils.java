@@ -2,6 +2,7 @@ package cloudpage.util;
 
 import cloudpage.exceptions.InvalidPathException;
 import cloudpage.exceptions.ResourceAlreadyExistsException;
+import cloudpage.exceptions.StorageQuotaExceededException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -174,7 +175,7 @@ public final class FileUtils {
    * @param additionalBytes the number of bytes to add to active storage
    * @param quotaMb the storage quota in megabytes, or {@code null} for no quota
    * @throws IOException if the directory tree cannot be traversed
-   * @throws IllegalArgumentException if the additional storage would exceed the quota
+   * @throws StorageQuotaExceededException if the additional storage would exceed the quota
    */
   public static void validateStorageSizeWithinQuota(
       String rootPath, long additionalBytes, Long quotaMb) throws IOException {
@@ -183,11 +184,16 @@ public final class FileUtils {
     }
 
     long currentSize = calculateDirectorySize(Paths.get(rootPath));
-    long quotaBytes = Math.multiplyExact(quotaMb, 1024L * 1024L);
+    long quotaBytes = storageQuotaBytes(quotaMb);
     long projectedSize = Math.addExact(currentSize, additionalBytes);
     if (projectedSize > quotaBytes) {
-      throw new IllegalArgumentException("Storage limit of " + quotaMb + " MB would be exceeded");
+      throw new StorageQuotaExceededException(
+          "Storage limit of " + quotaMb + " MB would be exceeded");
     }
+  }
+
+  public static long storageQuotaBytes(long quotaMb) {
+    return Math.multiplyExact(quotaMb, 1024L * 1024L);
   }
 
   /**
@@ -219,7 +225,7 @@ public final class FileUtils {
                   return 0;
                 }
               })
-          .sum();
+          .reduce(0, Math::addExact);
     }
   }
 

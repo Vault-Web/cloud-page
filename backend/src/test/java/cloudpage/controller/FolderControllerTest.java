@@ -1,6 +1,7 @@
 package cloudpage.controller;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -84,6 +85,44 @@ class FolderControllerTest {
         .andExpect(jsonPath("$.name").value("root"))
         .andExpect(jsonPath("$.folders").isArray())
         .andExpect(jsonPath("$.files").isArray());
+  }
+
+  @Test
+  void getStorageQuota_countsActiveFilesInTheCurrentUsersRoot() throws Exception {
+    testUser.setStorageQuotaMb(2L);
+    Path documents = Files.createDirectory(tempDir.resolve("documents"));
+    Path trash = Files.createDirectory(tempDir.resolve(".trash"));
+    Files.writeString(tempDir.resolve("index.txt"), "index");
+    Files.writeString(documents.resolve("notes.txt"), "notes");
+    Files.writeString(trash.resolve("discarded.txt"), "this file should not count");
+
+    mockMvc
+        .perform(get("/api/folders/quota").param("path", ".trash"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.usedBytes").value(10))
+        .andExpect(jsonPath("$.quotaBytes").value(2 * 1024 * 1024));
+  }
+
+  @Test
+  void getStorageQuota_returnsExplicitNullForUnlimitedStorage() throws Exception {
+    mockMvc
+        .perform(get("/api/folders/quota"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.usedBytes").value(0))
+        .andExpect(jsonPath("$.quotaBytes").hasJsonPath())
+        .andExpect(jsonPath("$.quotaBytes").value(nullValue()));
+  }
+
+  @Test
+  void getStorageQuota_preservesAnExplicitZeroLimit() throws Exception {
+    testUser.setStorageQuotaMb(0L);
+    testUser.setRootFolderPath(tempDir.resolve("missing-root").toString());
+
+    mockMvc
+        .perform(get("/api/folders/quota"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.usedBytes").value(0))
+        .andExpect(jsonPath("$.quotaBytes").value(0));
   }
 
   // ── GET /api/folders/path ────────────────────────────────────────────────

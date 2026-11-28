@@ -8,6 +8,7 @@ import cloudpage.exceptions.InvalidPathException;
 import cloudpage.exceptions.ResourceAlreadyExistsException;
 import cloudpage.exceptions.ResourceConflictException;
 import cloudpage.exceptions.ResourceNotFoundException;
+import cloudpage.exceptions.StorageQuotaExceededException;
 import cloudpage.util.ChecksumUtils;
 import cloudpage.util.FileUtils;
 import cloudpage.util.StorageQuotaLock;
@@ -145,7 +146,7 @@ public class FileService {
    *     the user's root directory or addresses the reserved trash directory
    * @throws ResourceAlreadyExistsException if a file with the same name exists and no {@code
    *     If-Match} value was supplied
-   * @throws IllegalArgumentException if the upload would exceed the storage quota
+   * @throws StorageQuotaExceededException if the upload would exceed the storage quota
    */
   public UploadResultDto uploadFile(
       String rootPath, String relativeFolderPath, MultipartFile file, Long quotaMb)
@@ -326,11 +327,11 @@ public class FileService {
       return;
     }
     long currentSize = FileUtils.calculateDirectorySize(Paths.get(rootPath));
-    long quotaBytes = Math.multiplyExact(quotaMb, 1024L * 1024L);
+    long quotaBytes = FileUtils.storageQuotaBytes(quotaMb);
     long projectedSize = Math.subtractExact(currentSize, existingFileSize);
     projectedSize = Math.addExact(projectedSize, replacementSize);
     if (projectedSize > quotaBytes) {
-      throw new IllegalArgumentException(
+      throw new StorageQuotaExceededException(
           "Edit rejected: storage limit of " + quotaMb + " MB would be exceeded");
     }
   }

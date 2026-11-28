@@ -65,6 +65,14 @@ public class GlobalExceptionHandler {
     return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
   }
 
+  @ExceptionHandler(StorageQuotaExceededException.class)
+  public ResponseEntity<String> handleStorageQuotaExceededException(
+      StorageQuotaExceededException ex) {
+    return ResponseEntity.badRequest()
+        .header(StorageQuotaExceededException.HEADER_NAME, StorageQuotaExceededException.ERROR_CODE)
+        .body(ex.getMessage());
+  }
+
   @ExceptionHandler(ResourceAlreadyExistsException.class)
   public ResponseEntity<String> handleResourceAlreadyExistsException(
       ResourceAlreadyExistsException ex) {

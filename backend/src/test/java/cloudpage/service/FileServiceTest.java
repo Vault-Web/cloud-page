@@ -9,6 +9,7 @@ import cloudpage.exceptions.InvalidPathException;
 import cloudpage.exceptions.ResourceAlreadyExistsException;
 import cloudpage.exceptions.ResourceConflictException;
 import cloudpage.exceptions.ResourceNotFoundException;
+import cloudpage.exceptions.StorageQuotaExceededException;
 import cloudpage.util.FailingInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -347,6 +348,21 @@ class FileServiceTest {
 
     assertDoesNotThrow(() -> fileService.uploadFile(tempDir.toString(), "", file, 1L, "*"));
     assertEquals(1024 * 1024, Files.size(target));
+  }
+
+  @Test
+  void uploadFile_replacementOverQuota_keepsOriginalAndReportsTheQuotaError() throws Exception {
+    Path target = Files.writeString(tempDir.resolve("file.txt"), "original");
+    MockMultipartFile file =
+        new MockMultipartFile("file", "file.txt", "text/plain", new byte[1024 * 1024 + 1]);
+
+    StorageQuotaExceededException error =
+        assertThrows(
+            StorageQuotaExceededException.class,
+            () -> fileService.uploadFile(tempDir.toString(), "", file, 1L, "*"));
+
+    assertEquals("Edit rejected: storage limit of 1 MB would be exceeded", error.getMessage());
+    assertEquals("original", Files.readString(target));
   }
 
   @Test

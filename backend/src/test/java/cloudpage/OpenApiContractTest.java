@@ -2,6 +2,7 @@ package cloudpage;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest(
@@ -28,7 +30,7 @@ import org.springframework.test.web.servlet.MockMvc;
       "cloudpage.virus-scan.enabled=false",
       "springdoc.api-docs.enabled=true"
     })
-@AutoConfigureMockMvc(addFilters = false)
+@AutoConfigureMockMvc
 class OpenApiContractTest {
   private static final ObjectMapper JSON = new ObjectMapper();
   private static final Path CONTRACT = Path.of("openapi/cloud-page-v1.json");
@@ -39,7 +41,7 @@ class OpenApiContractTest {
   void exportsTheVersionedConsumerContract() throws Exception {
     byte[] response =
         mockMvc
-            .perform(get("/v3/api-docs"))
+            .perform(get("/v3/api-docs").servletPath("/v3/api-docs"))
             .andExpect(status().isOk())
             .andReturn()
             .getResponse()
@@ -48,6 +50,7 @@ class OpenApiContractTest {
     spec.putArray("servers").addObject().put("url", "/");
 
     verifyFolderContract(spec);
+    verifyQuotaContract(spec);
     String generated =
         JSON.writerWithDefaultPrettyPrinter().writeValueAsString(ordered(spec)) + "\n";
     if (Boolean.getBoolean("cloud.openapi.write")) {
@@ -59,6 +62,45 @@ class OpenApiContractTest {
               "Cloud Page contract. Refresh with ./mvnw -Dtest=OpenApiContractTest -Dcloud.openapi.write=true test")
           .isEqualTo(generated);
     }
+  }
+
+  @Test
+  void storageQuotaRequiresAuthentication() throws Exception {
+    mockMvc
+        .perform(get("/api/folders/quota").servletPath("/api/folders/quota"))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void allowedBrowserOriginsCanReadTheQuotaErrorCode() throws Exception {
+    mockMvc
+        .perform(
+            get("/api/folders/quota")
+                .servletPath("/api/folders/quota")
+                .header(HttpHeaders.ORIGIN, "http://localhost:4200"))
+        .andExpect(
+            header().string(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "X-Cloud-Error-Code"));
+  }
+
+  private void verifyQuotaContract(JsonNode spec) {
+    JsonNode quota = spec.at("/paths/~1api~1folders~1quota/get");
+    assertThat(quota.path("operationId").asText()).isEqualTo("getStorageQuota");
+    assertThat(quota.path("responses").has("401")).isTrue();
+    String quotaRef = quota.at("/responses/200/content/application~1json/schema/$ref").asText();
+    assertThat(quotaRef).startsWith("#/components/schemas/");
+    JsonNode schema = spec.at(quotaRef.substring(1));
+    assertThat(schema.path("required"))
+        .map(JsonNode::asText)
+        .containsExactlyInAnyOrder("usedBytes", "quotaBytes");
+    assertThat(schema.at("/properties/usedBytes/minimum").asInt(-1)).isZero();
+    assertThat(schema.at("/properties/quotaBytes/type"))
+        .map(JsonNode::asText)
+        .containsExactlyInAnyOrder("integer", "null");
+    assertThat(
+            spec.at(
+                    "/paths/~1api~1files~1upload/post/responses/400/headers/X-Cloud-Error-Code/schema/enum/0")
+                .asText())
+        .isEqualTo("STORAGE_QUOTA_EXCEEDED");
   }
 
   private void verifyFolderContract(JsonNode spec) {

@@ -1,5 +1,6 @@
 package cloudpage.config;
 
+import cloudpage.exceptions.StorageQuotaExceededException;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -52,6 +53,7 @@ public class CorsConfig {
             "https://vault.*:*"));
     config.addAllowedHeader("*");
     config.addAllowedMethod("*");
+    config.addExposedHeader(StorageQuotaExceededException.HEADER_NAME);
     config.setAllowCredentials(true);
 
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
