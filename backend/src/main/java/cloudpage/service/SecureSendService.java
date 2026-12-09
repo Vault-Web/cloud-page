@@ -4,14 +4,21 @@ import cloudpage.dto.CreatedSecureSend;
 import cloudpage.dto.FolderContentItemDto;
 import cloudpage.dto.PublicSecureSendDto;
 import cloudpage.dto.SecureSendDto;
+import cloudpage.dto.SecureSendEventDto;
 import cloudpage.dto.SecureSendResource;
 import cloudpage.dto.SharedFolderResource;
 import cloudpage.exceptions.InvalidSecureSendPasswordException;
 import cloudpage.exceptions.ResourceNotFoundException;
 import cloudpage.exceptions.SecureSendUnavailableException;
+import cloudpage.exceptions.ShareAccessDeniedException;
+import cloudpage.model.GuestPermission;
 import cloudpage.model.SecureSend;
+import cloudpage.model.SecureSendEvent;
+import cloudpage.model.SecureSendEvent.Action;
+import cloudpage.model.SecureSendMode;
 import cloudpage.model.SharedResourceType;
 import cloudpage.model.User;
+import cloudpage.repository.SecureSendEventRepository;
 import cloudpage.repository.SecureSendRepository;
 import cloudpage.repository.UserRepository;
 import cloudpage.util.FileUtils;
@@ -29,16 +36,22 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 /** Creates, lists, revokes, reactivates, and resolves external links to files and folders. */
 @Service
@@ -46,13 +59,40 @@ public class SecureSendService {
 
   private static final SecureRandom TOKEN_RANDOM = new SecureRandom();
   private static final int TOKEN_BYTES = 32;
+  private static final Set<String> PREVIEW_TYPES =
+      Set.of(
+          "application/pdf",
+          "image/jpeg",
+          "image/png",
+          "image/gif",
+          "image/bmp",
+          "image/webp",
+          "image/avif",
+          "text/plain",
+          "text/markdown");
+  private static final Map<String, String> EXTENSION_MEDIA_TYPES =
+      Map.of(
+          "pdf", "application/pdf",
+          "jpg", "image/jpeg",
+          "jpeg", "image/jpeg",
+          "png", "image/png",
+          "gif", "image/gif",
+          "bmp", "image/bmp",
+          "webp", "image/webp",
+          "avif", "image/avif",
+          "txt", "text/plain",
+          "md", "text/markdown");
+  private static final long GUEST_UPLOAD_LIMIT = 25L * 1024 * 1024;
+  private static final Duration ACTIVITY_RETENTION = Duration.ofDays(30);
 
   private final SecureSendRepository secureSendRepository;
   private final UserRepository userRepository;
   private final FolderService folderService;
   private final FileService fileService;
+  private final TrashService trashService;
   private final PasswordEncoder passwordEncoder;
   private final Clock clock;
+  private final SecureSendEventRepository eventRepository;
 
   @Value("${cloudpage.secure-send.max-expiry:30d}")
   private Duration maxExpiry;
@@ -66,14 +106,18 @@ public class SecureSendService {
       UserRepository userRepository,
       FolderService folderService,
       FileService fileService,
-      PasswordEncoder passwordEncoder) {
+      PasswordEncoder passwordEncoder,
+      SecureSendEventRepository eventRepository,
+      TrashService trashService) {
     this(
         secureSendRepository,
         userRepository,
         folderService,
         fileService,
         passwordEncoder,
-        Clock.systemUTC());
+        Clock.systemUTC(),
+        eventRepository,
+        trashService);
   }
 
   SecureSendService(
@@ -82,13 +126,17 @@ public class SecureSendService {
       FolderService folderService,
       FileService fileService,
       PasswordEncoder passwordEncoder,
-      Clock clock) {
+      Clock clock,
+      SecureSendEventRepository eventRepository,
+      TrashService trashService) {
     this.secureSendRepository = secureSendRepository;
     this.userRepository = userRepository;
     this.folderService = folderService;
     this.fileService = fileService;
     this.passwordEncoder = passwordEncoder;
     this.clock = clock;
+    this.eventRepository = eventRepository;
+    this.trashService = trashService;
     this.maxExpiry = Duration.ofDays(30);
     this.retention = Duration.ofDays(30);
   }
@@ -100,6 +148,23 @@ public class SecureSendService {
    */
   public CreatedSecureSend create(
       User owner, String relativeFilePath, Instant expiresAt, String password) throws IOException {
+    return create(owner, relativeFilePath, expiresAt, password, null);
+  }
+
+  public CreatedSecureSend create(
+      User owner, String relativeFilePath, Instant expiresAt, String password, SecureSendMode mode)
+      throws IOException {
+    return create(owner, relativeFilePath, expiresAt, password, mode, null);
+  }
+
+  public CreatedSecureSend create(
+      User owner,
+      String relativeFilePath,
+      Instant expiresAt,
+      String password,
+      SecureSendMode mode,
+      Collection<GuestPermission> permissions)
+      throws IOException {
     Instant now = clock.instant();
     if (expiresAt != null && (!expiresAt.isAfter(now) || expiresAt.isAfter(now.plus(maxExpiry)))) {
       throw new IllegalArgumentException(
@@ -120,6 +185,12 @@ public class SecureSendService {
       throw new IllegalArgumentException("The storage root itself cannot be shared as a link");
     }
 
+    if (mode != null && mode != SecureSendMode.READ_ONLY && !Files.isDirectory(targetReal)) {
+      throw new IllegalArgumentException("Choose a folder for custom guest permissions");
+    }
+    if (permissions == null && mode != null && mode.upload && expiresAt == null) {
+      throw new IllegalArgumentException("Guest uploads require an expiration date");
+    }
     String token = generateToken();
     SecureSend send = new SecureSend();
     send.setId(UUID.randomUUID().toString());
@@ -134,8 +205,12 @@ public class SecureSendService {
     send.setDisplayName(targetReal.getFileName().toString());
     send.setResourceType(
         Files.isDirectory(targetReal) ? SharedResourceType.FOLDER : SharedResourceType.FILE);
+    send.setMode(mode);
     send.setCreatedAt(now);
     send.setExpiresAt(expiresAt);
+    if (permissions != null) {
+      applyPermissions(send, permissions);
+    }
     if (StringUtils.hasText(password)) {
       send.setPasswordHash(passwordEncoder.encode(password));
     }
@@ -149,10 +224,11 @@ public class SecureSendService {
         .toList();
   }
 
+  @Transactional
   public void revoke(String ownerId, String id) {
     SecureSend send =
         secureSendRepository
-            .findByIdAndOwnerId(id, ownerId)
+            .lockByIdAndOwnerId(id, ownerId)
             .orElseThrow(() -> new ResourceNotFoundException("SecureSend", "id", id));
     if (send.getRevokedAt() == null) {
       send.setRevokedAt(clock.instant());
@@ -161,10 +237,11 @@ public class SecureSendService {
   }
 
   /** Restores an unexpired owner's link without changing its token or other settings. */
+  @Transactional
   public void reactivate(String ownerId, String id) {
     SecureSend send =
         secureSendRepository
-            .findByIdAndOwnerId(id, ownerId)
+            .lockByIdAndOwnerId(id, ownerId)
             .orElseThrow(() -> new ResourceNotFoundException("SecureSend", "id", id));
     if (send.getRevokedAt() == null) {
       throw new IllegalArgumentException("Link is not revoked");
@@ -177,10 +254,11 @@ public class SecureSendService {
     secureSendRepository.save(send);
   }
 
+  @Transactional
   public void delete(String ownerId, String id) {
     SecureSend send =
         secureSendRepository
-            .findByIdAndOwnerId(id, ownerId)
+            .lockByIdAndOwnerId(id, ownerId)
             .orElseThrow(() -> new ResourceNotFoundException("SecureSend", "id", id));
     secureSendRepository.delete(send);
   }
@@ -210,21 +288,67 @@ public class SecureSendService {
         size,
         send.getExpiresAt(),
         send.getPasswordHash() != null,
-        directory ? SharedResourceType.FOLDER : SharedResourceType.FILE);
+        directory ? SharedResourceType.FOLDER : SharedResourceType.FILE,
+        send.modeOrDefault(),
+        send.permissions());
   }
 
   /** Resolves the shared file itself, or one file inside a shared folder. */
   public SecureSendResource resolve(String token, String password, String childPath) {
-    ResolvedSend resolved = resolveWithin(requireAccess(token, password), childPath);
+    return resolveFile(token, password, childPath, true);
+  }
+
+  public SecureSendResource preview(String token, String password, String childPath) {
+    return resolveFile(token, password, childPath, false);
+  }
+
+  private SecureSendResource resolveFile(
+      String token, String password, String childPath, boolean download) {
+    SecureSend send = requireAccess(token, password);
+    requirePermission(send.allows(download ? GuestPermission.DOWNLOAD : GuestPermission.VIEW));
+    ResolvedSend resolved = resolveWithin(send, childPath);
     if (!Files.isRegularFile(resolved.target())) {
       throw new SecureSendUnavailableException();
     }
     try {
-      return new SecureSendResource(
-          resolved.target(), fileService.loadAsResource(resolved.target()));
+      if (!download && !send.allows(GuestPermission.DOWNLOAD)) {
+        requirePermission(supportsInlinePreview(mediaTypeOf(resolved.target())));
+      }
+      SecureSendResource result =
+          new SecureSendResource(resolved.target(), fileService.loadAsResource(resolved.target()));
+      if (download)
+        recordEvent(send, Action.DOWNLOADED, resolved.target().getFileName().toString());
+      return result;
+    } catch (ShareAccessDeniedException exception) {
+      throw exception;
     } catch (IOException | RuntimeException exception) {
       throw new SecureSendUnavailableException();
     }
+  }
+
+  /**
+   * The media type a shared file is served as. Slim container images often ship without a MIME
+   * database, so the types a guest may preview fall back to their extension; anything else stays
+   * unknown and is only ever offered as a download.
+   */
+  public static String mediaTypeOf(Path file) {
+    String probed = null;
+    try {
+      probed = Files.probeContentType(file);
+    } catch (IOException ignored) {
+      // Fall through to the extension.
+    }
+    if (probed != null) {
+      return probed;
+    }
+    String name = file.getFileName() == null ? "" : file.getFileName().toString();
+    int dot = name.lastIndexOf('.');
+    String extension = dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT);
+    return EXTENSION_MEDIA_TYPES.get(extension);
+  }
+
+  public static boolean supportsInlinePreview(String mediaType) {
+    return mediaType != null && PREVIEW_TYPES.contains(mediaType);
   }
 
   /**
@@ -233,7 +357,9 @@ public class SecureSendService {
    */
   public List<FolderContentItemDto> listFolder(String token, String password, String childPath)
       throws IOException {
-    ResolvedSend resolved = resolveWithin(requireAccess(token, password), childPath);
+    SecureSend send = requireAccess(token, password);
+    requirePermission(send.allows(GuestPermission.VIEW));
+    ResolvedSend resolved = resolveWithin(send, childPath);
     if (!Files.isDirectory(resolved.target())) {
       throw new SecureSendUnavailableException();
     }
@@ -274,11 +400,230 @@ public class SecureSendService {
   /** The folder to stream as a ZIP: the whole share, or one folder inside it. */
   public SharedFolderResource resolveFolderArchive(
       String token, String password, String childPath) {
-    ResolvedSend resolved = resolveWithin(requireAccess(token, password), childPath);
+    SecureSend send = requireAccess(token, password);
+    requirePermission(send.allows(GuestPermission.DOWNLOAD));
+    ResolvedSend resolved = resolveWithin(send, childPath);
     if (!Files.isDirectory(resolved.target())) {
       throw new SecureSendUnavailableException();
     }
+    recordEvent(send, Action.DOWNLOADED, resolved.target().getFileName().toString() + ".zip");
     return new SharedFolderResource(resolved.ownerRoot(), resolved.target());
+  }
+
+  public void open(String token, String password) {
+    SecureSend send = requireAccess(token, password);
+    resolveWithin(send, "");
+    recordEvent(send, Action.OPENED, null);
+  }
+
+  @Transactional
+  public void updatePermissions(
+      String ownerId, String id, Collection<GuestPermission> permissions) {
+    SecureSend send =
+        secureSendRepository
+            .lockByIdAndOwnerId(id, ownerId)
+            .orElseThrow(() -> new ResourceNotFoundException("SecureSend", "id", id));
+    applyPermissions(send, permissions);
+    secureSendRepository.save(send);
+  }
+
+  private void applyPermissions(SecureSend send, Collection<GuestPermission> permissions) {
+    if (permissions.isEmpty() || send.resourceTypeOrFile() != SharedResourceType.FOLDER) {
+      throw new IllegalArgumentException(
+          "Select at least one guest permission for a shared folder");
+    }
+    int mask = GuestPermission.encode(permissions);
+    if (!permissions.contains(GuestPermission.VIEW)
+        && permissions.stream().anyMatch(permission -> permission != GuestPermission.UPLOAD)) {
+      throw new IllegalArgumentException(
+          "Browsing is required for actions on existing folder contents");
+    }
+    if (permissions.stream().anyMatch(GuestPermission::writes) && send.getExpiresAt() == null) {
+      throw new IllegalArgumentException("Guest changes require an expiration date");
+    }
+    send.setPermissionMask(mask);
+  }
+
+  @Transactional
+  public void upload(String token, String password, MultipartFile file) throws IOException {
+    upload(token, password, "", file);
+  }
+
+  @Transactional
+  public void upload(String token, String password, String folderPath, MultipartFile file)
+      throws IOException {
+    SecureSend send = requireWrite(token, password, GuestPermission.UPLOAD);
+    validateGuestFile(file);
+    String name = file.getOriginalFilename();
+    validateSimpleName(name);
+    if (!send.allows(GuestPermission.VIEW)) {
+      requirePermission(folderPath == null || folderPath.isEmpty());
+    }
+    ResolvedSend resolved = resolveMutation(send, folderPath, true);
+    requirePermission(Files.isDirectory(resolved.target()));
+    fileService.uploadFileWithoutDuplicateHints(
+        resolved.ownerRoot().toString(),
+        relativePath(resolved, resolved.target()),
+        file,
+        resolved.ownerQuotaMb());
+    recordMutation(send, Action.UPLOADED, name);
+  }
+
+  @Transactional
+  public void createGuestFolder(String token, String password, String parent, String name)
+      throws IOException {
+    SecureSend send = requireWrite(token, password, GuestPermission.CREATE_FOLDER);
+    validateSimpleName(name);
+    ResolvedSend resolved = resolveMutation(send, parent, true);
+    requirePermission(Files.isDirectory(resolved.target()));
+    folderService.createFolder(
+        resolved.ownerRoot().toString(), relativePath(resolved, resolved.target()), name);
+    recordMutation(send, Action.FOLDER_CREATED, name);
+  }
+
+  @Transactional
+  public void renameGuestEntry(String token, String password, String path, String name)
+      throws IOException {
+    SecureSend send = requireWrite(token, password, GuestPermission.RENAME);
+    validateSimpleName(name);
+    ResolvedSend resolved = resolveMutation(send, path, false);
+    String source = relativePath(resolved, resolved.target());
+    String destination = relativePath(resolved, resolved.target().resolveSibling(name));
+    if (Files.isDirectory(resolved.target())) {
+      folderService.moveFolder(resolved.ownerRoot().toString(), source, destination);
+    } else {
+      fileService.moveFile(resolved.ownerRoot().toString(), source, destination);
+    }
+    recordMutation(send, Action.RENAMED, name);
+  }
+
+  @Transactional
+  public void trashGuestEntry(String token, String password, String path) throws IOException {
+    SecureSend send = requireWrite(token, password, GuestPermission.DELETE);
+    ResolvedSend resolved = resolveMutation(send, path, false);
+    String destination = relativePath(resolved, resolved.target());
+    if (Files.isDirectory(resolved.target())) {
+      trashService.moveFolderToTrash(
+          resolved.ownerRoot().toString(), send.getOwnerId(), destination);
+    } else {
+      trashService.moveToTrash(resolved.ownerRoot().toString(), send.getOwnerId(), destination);
+    }
+    recordMutation(send, Action.DELETED, resolved.target().getFileName().toString());
+  }
+
+  public String guestFileRevision(String token, String password, String path) throws IOException {
+    SecureSend send = requireAccess(token, password);
+    requirePermission(send.allows(GuestPermission.REPLACE));
+    ResolvedSend resolved = resolveMutation(send, path, false);
+    requirePermission(Files.isRegularFile(resolved.target()));
+    return fileService.loadAsResource(resolved.target()).getETag();
+  }
+
+  @Transactional
+  public void replaceGuestFile(
+      String token, String password, String path, String revision, MultipartFile file)
+      throws IOException {
+    SecureSend send = requireWrite(token, password, GuestPermission.REPLACE);
+    if (file.getSize() > GUEST_UPLOAD_LIMIT) {
+      throw new IllegalArgumentException("Choose a file of at most 25 MB");
+    }
+    if (revision == null || !revision.matches("\"[^\"\r\n]+\"")) {
+      throw new IllegalArgumentException("A single file revision is required");
+    }
+    ResolvedSend resolved = resolveMutation(send, path, false);
+    fileService.withStorageWriteLock(
+        resolved.ownerRoot(),
+        resolved.target(),
+        () -> {
+          ResolvedSend current = resolveMutation(send, path, false);
+          requirePermission(
+              current.target().equals(resolved.target()) && Files.isRegularFile(current.target()));
+          fileService.checkIfMatch(current.target(), revision);
+          fileService.validateReplacementWithinQuota(
+              current.ownerRoot().toString(),
+              Files.size(current.target()),
+              file.getSize(),
+              current.ownerQuotaMb());
+          try (var input = file.getInputStream()) {
+            FileUtils.replaceAtomically(current.target(), input);
+          }
+        });
+    recordMutation(send, Action.REPLACED, resolved.target().getFileName().toString());
+  }
+
+  private SecureSend requireWrite(String token, String password, GuestPermission permission) {
+    SecureSend send =
+        secureSendRepository
+            .lockByTokenHash(hashToken(token))
+            .orElseThrow(SecureSendUnavailableException::new);
+    validateAccess(send, password);
+    requirePermission(
+        send.allows(permission) && send.resourceTypeOrFile() == SharedResourceType.FOLDER);
+    return send;
+  }
+
+  private ResolvedSend resolveMutation(SecureSend send, String childPath, boolean allowRoot) {
+    ResolvedSend resolved = resolveWithin(send, childPath);
+    requirePermission(allowRoot || !resolved.sharedRoot().equals(resolved.target()));
+    Path candidate = resolved.sharedRoot();
+    for (Path part : parseChildPath(childPath)) {
+      if (part.toString().isEmpty()) continue;
+      requirePermission(!part.toString().equals(".") && !part.toString().equals(".."));
+      candidate = candidate.resolve(part);
+      requirePermission(!Files.isSymbolicLink(candidate));
+    }
+    return resolved;
+  }
+
+  private String relativePath(ResolvedSend resolved, Path target) {
+    return resolved.ownerRoot().relativize(target).toString();
+  }
+
+  private void validateGuestFile(MultipartFile file) {
+    if (file.isEmpty() || file.getSize() > GUEST_UPLOAD_LIMIT) {
+      throw new IllegalArgumentException("Choose a non-empty file of at most 25 MB");
+    }
+  }
+
+  private void validateSimpleName(String name) {
+    if (name == null
+        || name.isBlank()
+        || name.equals(".")
+        || name.equals("..")
+        || name.indexOf('/') >= 0
+        || name.indexOf('\\') >= 0
+        || name.chars().anyMatch(Character::isISOControl)) {
+      throw new IllegalArgumentException("Choose a valid file or folder name");
+    }
+    FileUtils.rejectTrashPath(Path.of(name));
+  }
+
+  private void recordMutation(SecureSend send, Action action, String name) {
+    recordEvent(send, action, name);
+    secureSendRepository.recordAccess(send.getId(), clock.instant());
+  }
+
+  public List<SecureSendEventDto> activity(String ownerId, String id) {
+    secureSendRepository
+        .findByIdAndOwnerId(id, ownerId)
+        .orElseThrow(() -> new ResourceNotFoundException("SecureSend", "id", id));
+    return eventRepository
+        .findTop40ByShareIdAndOccurredAtAfterOrderByOccurredAtDescIdDesc(
+            id, clock.instant().minus(ACTIVITY_RETENTION))
+        .stream()
+        .map(
+            event ->
+                new SecureSendEventDto(
+                    event.getAction(), event.getFileName(), event.getOccurredAt()))
+        .toList();
+  }
+
+  private void recordEvent(SecureSend send, Action action, String fileName) {
+    eventRepository.save(new SecureSendEvent(send, action, fileName, clock.instant()));
+  }
+
+  private void requirePermission(boolean allowed) {
+    if (!allowed) throw new ShareAccessDeniedException("This action is not allowed for this link");
   }
 
   private SecureSend requireActive(String token) {
@@ -286,23 +631,31 @@ public class SecureSendService {
         secureSendRepository
             .findByTokenHash(hashToken(token))
             .orElseThrow(SecureSendUnavailableException::new);
+    validateActive(send);
+    return send;
+  }
+
+  private void validateActive(SecureSend send) {
     boolean expired = send.getExpiresAt() != null && !send.getExpiresAt().isAfter(clock.instant());
     if (send.getRevokedAt() != null || expired || send.getResourceIdentity() == null) {
       throw new SecureSendUnavailableException();
     }
-    return send;
   }
 
   private SecureSend requireAccess(String token, String password) {
     SecureSend send = requireActive(token);
+    validateAccess(send, password);
+    secureSendRepository.recordAccess(send.getId(), clock.instant());
+    return send;
+  }
+
+  private void validateAccess(SecureSend send, String password) {
+    validateActive(send);
     if (send.getPasswordHash() != null
         && (!StringUtils.hasText(password)
             || !passwordEncoder.matches(password, send.getPasswordHash()))) {
       throw new InvalidSecureSendPasswordException();
     }
-    send.setLastAccessedAt(clock.instant());
-    secureSendRepository.save(send);
-    return send;
   }
 
   /**
@@ -336,7 +689,7 @@ public class SecureSendService {
       if (!targetReal.startsWith(sharedRoot) || !targetReal.startsWith(rootReal)) {
         throw new SecureSendUnavailableException();
       }
-      return new ResolvedSend(rootReal, sharedRoot, targetReal);
+      return new ResolvedSend(rootReal, sharedRoot, targetReal, owner.getStorageQuotaMb());
     } catch (IOException | RuntimeException exception) {
       throw new SecureSendUnavailableException();
     }
@@ -372,7 +725,7 @@ public class SecureSendService {
   }
 
   /** The owner's root, the pinned shared resource, and the requested path inside it. */
-  private record ResolvedSend(Path ownerRoot, Path sharedRoot, Path target) {}
+  private record ResolvedSend(Path ownerRoot, Path sharedRoot, Path target, Long ownerQuotaMb) {}
 
   public SecureSendDto toDto(SecureSend send, String url) {
     return new SecureSendDto(
@@ -385,11 +738,15 @@ public class SecureSendService {
         send.getPasswordHash() != null,
         send.getRevokedAt() != null,
         send.getResourceIdentity() == null,
-        send.getLastAccessedAt());
+        send.getLastAccessedAt(),
+        send.modeOrDefault(),
+        send.permissions());
   }
 
   @Scheduled(cron = "${cloudpage.secure-send.cleanup-cron:0 30 3 * * *}")
+  @Transactional
   public void deleteExpiredRecords() {
+    eventRepository.purgeBefore(clock.instant().minus(ACTIVITY_RETENTION));
     secureSendRepository.deleteByExpiresAtBefore(clock.instant().minus(retention));
   }
 
