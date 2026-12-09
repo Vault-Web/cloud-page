@@ -10,6 +10,7 @@
         - 📁 **config**
           - 📄 [CorsConfig.java](backend/src/main/java/cloudpage/config/CorsConfig.java)
           - 📄 [OpenApiConfig.java](backend/src/main/java/cloudpage/config/OpenApiConfig.java)
+          - 📄 [SecureSendActivitySchema.java](backend/src/main/java/cloudpage/config/SecureSendActivitySchema.java)
         - 📁 **controller**
           - 📄 [CommentController.java](backend/src/main/java/cloudpage/controller/CommentController.java)
           - 📄 [FileController.java](backend/src/main/java/cloudpage/controller/FileController.java)
@@ -33,6 +34,7 @@
           - 📄 [FolderContentItemDto.java](backend/src/main/java/cloudpage/dto/FolderContentItemDto.java)
           - 📄 [FolderDto.java](backend/src/main/java/cloudpage/dto/FolderDto.java)
           - 📄 [FolderListItemDto.java](backend/src/main/java/cloudpage/dto/FolderListItemDto.java)
+          - 📄 [GuestPermissionsRequest.java](backend/src/main/java/cloudpage/dto/GuestPermissionsRequest.java)
           - 📄 [NotificationDto.java](backend/src/main/java/cloudpage/dto/NotificationDto.java)
           - 📄 [PageResponseDto.java](backend/src/main/java/cloudpage/dto/PageResponseDto.java)
           - 📄 [PublicSecureSendDto.java](backend/src/main/java/cloudpage/dto/PublicSecureSendDto.java)
@@ -41,6 +43,7 @@
           - 📄 [SearchFilter.java](backend/src/main/java/cloudpage/dto/SearchFilter.java)
           - 📄 [SearchResult.java](backend/src/main/java/cloudpage/dto/SearchResult.java)
           - 📄 [SecureSendDto.java](backend/src/main/java/cloudpage/dto/SecureSendDto.java)
+          - 📄 [SecureSendEventDto.java](backend/src/main/java/cloudpage/dto/SecureSendEventDto.java)
           - 📄 [SecureSendResource.java](backend/src/main/java/cloudpage/dto/SecureSendResource.java)
           - 📄 [SharedFileResource.java](backend/src/main/java/cloudpage/dto/SharedFileResource.java)
           - 📄 [SharedFolderResource.java](backend/src/main/java/cloudpage/dto/SharedFolderResource.java)
@@ -63,9 +66,12 @@
           - 📄 [UnauthorizedAccessException.java](backend/src/main/java/cloudpage/exceptions/UnauthorizedAccessException.java)
         - 📁 **model**
           - 📄 [Comment.java](backend/src/main/java/cloudpage/model/Comment.java)
+          - 📄 [GuestPermission.java](backend/src/main/java/cloudpage/model/GuestPermission.java)
           - 📄 [Notification.java](backend/src/main/java/cloudpage/model/Notification.java)
           - 📄 [ResourceShare.java](backend/src/main/java/cloudpage/model/ResourceShare.java)
           - 📄 [SecureSend.java](backend/src/main/java/cloudpage/model/SecureSend.java)
+          - 📄 [SecureSendEvent.java](backend/src/main/java/cloudpage/model/SecureSendEvent.java)
+          - 📄 [SecureSendMode.java](backend/src/main/java/cloudpage/model/SecureSendMode.java)
           - 📄 [SharePermission.java](backend/src/main/java/cloudpage/model/SharePermission.java)
           - 📄 [SharedResourceType.java](backend/src/main/java/cloudpage/model/SharedResourceType.java)
           - 📄 [TrashEntry.java](backend/src/main/java/cloudpage/model/TrashEntry.java)
@@ -81,6 +87,7 @@
           - 📄 [CommentRepository.java](backend/src/main/java/cloudpage/repository/CommentRepository.java)
           - 📄 [NotificationRepository.java](backend/src/main/java/cloudpage/repository/NotificationRepository.java)
           - 📄 [ResourceShareRepository.java](backend/src/main/java/cloudpage/repository/ResourceShareRepository.java)
+          - 📄 [SecureSendEventRepository.java](backend/src/main/java/cloudpage/repository/SecureSendEventRepository.java)
           - 📄 [SecureSendRepository.java](backend/src/main/java/cloudpage/repository/SecureSendRepository.java)
           - 📄 [TrashEntryRepository.java](backend/src/main/java/cloudpage/repository/TrashEntryRepository.java)
           - 📄 [UserRepository.java](backend/src/main/java/cloudpage/repository/UserRepository.java)
@@ -118,6 +125,8 @@
       - 📁 **cloudpage**
         - 📄 [ApplicationTests.java](backend/src/test/java/cloudpage/ApplicationTests.java)
         - 📄 [OpenApiContractTest.java](backend/src/test/java/cloudpage/OpenApiContractTest.java)
+        - 📁 **config**
+          - 📄 [CorsConfigTest.java](backend/src/test/java/cloudpage/config/CorsConfigTest.java)
         - 📁 **controller**
           - 📄 [CommentControllerTest.java](backend/src/test/java/cloudpage/controller/CommentControllerTest.java)
           - 📄 [FileControllerTest.java](backend/src/test/java/cloudpage/controller/FileControllerTest.java)
