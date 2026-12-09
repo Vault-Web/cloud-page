@@ -56,10 +56,12 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><a href="#cloudpage.dto">cloudpage.dto</a></div>
 <div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><a href="#cloudpage.repository">cloudpage.repository</a></div>
+<div class="col-first odd-row-color"><a href="#cloudpage.model">cloudpage.model</a></div>
 <div class="col-last odd-row-color">&nbsp;</div>
-<div class="col-first even-row-color"><a href="#cloudpage.service">cloudpage.service</a></div>
+<div class="col-first even-row-color"><a href="#cloudpage.repository">cloudpage.repository</a></div>
 <div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><a href="#cloudpage.service">cloudpage.service</a></div>
+<div class="col-last odd-row-color">&nbsp;</div>
 </div>
 <section class="class-uses">
 <ul class="block-list">
@@ -92,6 +94,23 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
+<section class="detail" id="cloudpage.model">
+<h2>Uses of <a href="../SecureSend.html" title="class in cloudpage.model">SecureSend</a> in <a href="../package-summary.html">cloudpage.model</a></h2>
+<div class="caption"><span>Constructors in <a href="../package-summary.html">cloudpage.model</a> with parameters of type <a href="../SecureSend.html" title="class in cloudpage.model">SecureSend</a></span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier</div>
+<div class="table-header col-second">Constructor</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="../SecureSendEvent.html#%3Cinit%3E(cloudpage.model.SecureSend,cloudpage.model.SecureSendEvent.Action,java.lang.String,java.time.Instant)" class="member-name-link">SecureSendEvent</a><wbr>(<a href="../SecureSend.html" title="class in cloudpage.model">SecureSend</a>&nbsp;share,
+ <a href="../SecureSendEvent.Action.html" title="enum class in cloudpage.model">SecureSendEvent.Action</a>&nbsp;action,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;occurredAt)</code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="cloudpage.repository">
 <h2>Uses of <a href="../SecureSend.html" title="class in cloudpage.model">SecureSend</a> in <a href="../../repository/package-summary.html">cloudpage.repository</a></h2>
 <div class="caption"><span>Methods in <a href="../../repository/package-summary.html">cloudpage.repository</a> that return types with arguments of type <a href="../SecureSend.html" title="class in cloudpage.model">SecureSend</a></span></div>
@@ -108,6 +127,13 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color">&nbsp;</div>
 <div class="col-first even-row-color"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="../SecureSend.html" title="class in cloudpage.model">SecureSend</a>&gt;</code></div>
 <div class="col-second even-row-color"><span class="type-name-label">SecureSendRepository.</span><code><a href="../../repository/SecureSendRepository.html#findByTokenHash(java.lang.String)" class="member-name-link">findByTokenHash</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tokenHash)</code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="../SecureSend.html" title="class in cloudpage.model">SecureSend</a>&gt;</code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">SecureSendRepository.</span><code><a href="../../repository/SecureSendRepository.html#lockByIdAndOwnerId(java.lang.String,java.lang.String)" class="member-name-link">lockByIdAndOwnerId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ownerId)</code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="../SecureSend.html" title="class in cloudpage.model">SecureSend</a>&gt;</code></div>
+<div class="col-second even-row-color"><span class="type-name-label">SecureSendRepository.</span><code><a href="../../repository/SecureSendRepository.html#lockByTokenHash(java.lang.String)" class="member-name-link">lockByTokenHash</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tokenHash)</code></div>
 <div class="col-last even-row-color">&nbsp;</div>
 </div>
 </section>

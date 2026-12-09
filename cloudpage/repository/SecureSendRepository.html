@@ -121,6 +121,17 @@ extends org.springframework.data.jpa.repository.JpaRepository&lt;<a href="../mod
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="../model/SecureSend.html" title="class in cloudpage.model">SecureSend</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#findByTokenHash(java.lang.String)" class="member-name-link">findByTokenHash</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tokenHash)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="../model/SecureSend.html" title="class in cloudpage.model">SecureSend</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#lockByIdAndOwnerId(java.lang.String,java.lang.String)" class="member-name-link">lockByIdAndOwnerId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ownerId)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="../model/SecureSend.html" title="class in cloudpage.model">SecureSend</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#lockByTokenHash(java.lang.String)" class="member-name-link">lockByTokenHash</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tokenHash)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#recordAccess(java.lang.String,java.time.Instant)" class="member-name-link">recordAccess</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;time)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -170,6 +181,33 @@ extends org.springframework.data.jpa.repository.JpaRepository&lt;<a href="../mod
 <section class="detail" id="findByTokenHash(java.lang.String)">
 <h3>findByTokenHash</h3>
 <div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="../model/SecureSend.html" title="class in cloudpage.model">SecureSend</a>&gt;</span>&nbsp;<span class="element-name">findByTokenHash</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tokenHash)</span></div>
+</section>
+</li>
+<li>
+<section class="detail" id="lockByTokenHash(java.lang.String)">
+<h3>lockByTokenHash</h3>
+<div class="member-signature"><span class="annotations">@Lock(PESSIMISTIC_WRITE)
+@Query("select s from SecureSend s where s.tokenHash = :tokenHash")
+</span><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="../model/SecureSend.html" title="class in cloudpage.model">SecureSend</a>&gt;</span>&nbsp;<span class="element-name">lockByTokenHash</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tokenHash)</span></div>
+</section>
+</li>
+<li>
+<section class="detail" id="lockByIdAndOwnerId(java.lang.String,java.lang.String)">
+<h3>lockByIdAndOwnerId</h3>
+<div class="member-signature"><span class="annotations">@Lock(PESSIMISTIC_WRITE)
+@Query("select s from SecureSend s where s.id = :id and s.ownerId = :ownerId")
+</span><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="../model/SecureSend.html" title="class in cloudpage.model">SecureSend</a>&gt;</span>&nbsp;<span class="element-name">lockByIdAndOwnerId</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ownerId)</span></div>
+</section>
+</li>
+<li>
+<section class="detail" id="recordAccess(java.lang.String,java.time.Instant)">
+<h3>recordAccess</h3>
+<div class="member-signature"><span class="annotations">@Modifying
+@Transactional
+@Query("update SecureSend s set s.lastAccessedAt = :time where s.id = :id and (s.lastAccessedAt is null or s.lastAccessedAt &lt; :time)")
+</span><span class="return-type">void</span>&nbsp;<span class="element-name">recordAccess</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;time)</span></div>
 </section>
 </li>
 <li>

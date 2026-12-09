@@ -86,16 +86,25 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="../../dto/PublicSecureSendDto.html#%3Cinit%3E(java.lang.String,long,java.time.Instant,boolean,cloudpage.model.SharedResourceType)" class="member-name-link">PublicSecureSendDto</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
+<div class="col-second even-row-color"><code><a href="../../dto/PublicSecureSendDto.html#%3Cinit%3E(java.lang.String,long,java.time.Instant,boolean,cloudpage.model.SharedResourceType)" class="member-name-link">PublicSecureSendDto</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+ long&nbsp;size,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt,
+ boolean&nbsp;passwordProtected,
+ <a href="../SharedResourceType.html" title="enum class in cloudpage.model">SharedResourceType</a>&nbsp;type)</code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="../../dto/PublicSecureSendDto.html#%3Cinit%3E(java.lang.String,long,java.time.Instant,boolean,cloudpage.model.SharedResourceType,cloudpage.model.SecureSendMode,java.util.List)" class="member-name-link">PublicSecureSendDto</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
  long&nbsp;sizeBytes,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt,
  boolean&nbsp;passwordProtected,
- <a href="../SharedResourceType.html" title="enum class in cloudpage.model">SharedResourceType</a>&nbsp;resourceType)</code></div>
-<div class="col-last even-row-color">
+ <a href="../SharedResourceType.html" title="enum class in cloudpage.model">SharedResourceType</a>&nbsp;resourceType,
+ <a href="../SecureSendMode.html" title="enum class in cloudpage.model">SecureSendMode</a>&nbsp;mode,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a>&gt;&nbsp;permissions)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Creates an instance of a <code>PublicSecureSendDto</code> record class.</div>
 </div>
-<div class="col-first odd-row-color"><code>&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="../../dto/ResourceShareDto.html#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,cloudpage.model.SharedResourceType,java.util.Set,java.time.Instant,boolean)" class="member-name-link">ResourceShareDto</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+<div class="col-first even-row-color"><code>&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="../../dto/ResourceShareDto.html#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,cloudpage.model.SharedResourceType,java.util.Set,java.time.Instant,boolean)" class="member-name-link">ResourceShareDto</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ownerUsername,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;recipientUsername,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;displayName,
@@ -104,9 +113,21 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;<a href="../SharePermission.html" title="enum class in cloudpage.model">SharePermission</a>&gt;&nbsp;permissions,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;createdAt,
  boolean&nbsp;revoked)</code></div>
-<div class="col-last odd-row-color">
+<div class="col-last even-row-color">
 <div class="block">Creates an instance of a <code>ResourceShareDto</code> record class.</div>
 </div>
+<div class="col-first odd-row-color"><code>&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="../../dto/SecureSendDto.html#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,cloudpage.model.SharedResourceType,java.time.Instant,java.time.Instant,boolean,boolean,boolean,java.time.Instant)" class="member-name-link">SecureSendDto</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;url,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
+ <a href="../SharedResourceType.html" title="enum class in cloudpage.model">SharedResourceType</a>&nbsp;resourceType,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;createdAt,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt,
+ boolean&nbsp;passwordProtected,
+ boolean&nbsp;revoked,
+ boolean&nbsp;requiresNewLink,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;lastAccessedAt)</code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
 </div>
 </section>
 </li>

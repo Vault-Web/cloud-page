@@ -92,7 +92,7 @@ loadScripts(document, 'script');</script>
 </div>
 <section class="class-description" id="class-description">
 <hr>
-<div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">PublicSecureSendDto</span>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName, long&nbsp;sizeBytes, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt, boolean&nbsp;passwordProtected, <a href="../model/SharedResourceType.html" title="enum class in cloudpage.model">SharedResourceType</a>&nbsp;resourceType)
+<div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">PublicSecureSendDto</span>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName, long&nbsp;sizeBytes, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt, boolean&nbsp;passwordProtected, <a href="../model/SharedResourceType.html" title="enum class in cloudpage.model">SharedResourceType</a>&nbsp;resourceType, <a href="../model/SecureSendMode.html" title="enum class in cloudpage.model">SecureSendMode</a>&nbsp;mode, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a>&gt;&nbsp;permissions)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
 <div class="block">What a share link may reveal before the password is known: enough for the public landing page to
  describe what is on offer, never the location of the resource inside the owner's storage. Folder
@@ -108,12 +108,20 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.String,long,java.time.Instant,boolean,cloudpage.model.SharedResourceType)" class="member-name-link">PublicSecureSendDto</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.String,long,java.time.Instant,boolean,cloudpage.model.SharedResourceType)" class="member-name-link">PublicSecureSendDto</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+ long&nbsp;size,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt,
+ boolean&nbsp;passwordProtected,
+ <a href="../model/SharedResourceType.html" title="enum class in cloudpage.model">SharedResourceType</a>&nbsp;type)</code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(java.lang.String,long,java.time.Instant,boolean,cloudpage.model.SharedResourceType,cloudpage.model.SecureSendMode,java.util.List)" class="member-name-link">PublicSecureSendDto</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
  long&nbsp;sizeBytes,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt,
  boolean&nbsp;passwordProtected,
- <a href="../model/SharedResourceType.html" title="enum class in cloudpage.model">SharedResourceType</a>&nbsp;resourceType)</code></div>
-<div class="col-last even-row-color">
+ <a href="../model/SharedResourceType.html" title="enum class in cloudpage.model">SharedResourceType</a>&nbsp;resourceType,
+ <a href="../model/SecureSendMode.html" title="enum class in cloudpage.model">SecureSendMode</a>&nbsp;mode,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a>&gt;&nbsp;permissions)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Creates an instance of a <code>PublicSecureSendDto</code> record class.</div>
 </div>
 </div>
@@ -150,10 +158,20 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a hash code value for this object.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#passwordProtected()" class="member-name-link">passwordProtected</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../model/SecureSendMode.html" title="enum class in cloudpage.model">SecureSendMode</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mode()" class="member-name-link">mode</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <code>mode</code> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#passwordProtected()" class="member-name-link">passwordProtected</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <code>passwordProtected</code> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="../model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#permissions()" class="member-name-link">permissions</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <code>permissions</code> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../model/SharedResourceType.html" title="enum class in cloudpage.model">SharedResourceType</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resourceType()" class="member-name-link">resourceType</a>()</code></div>
@@ -190,11 +208,23 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="detail" id="&lt;init&gt;(java.lang.String,long,java.time.Instant,boolean,cloudpage.model.SharedResourceType)">
 <h3>PublicSecureSendDto</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">PublicSecureSendDto</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+ long&nbsp;size,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt,
+ boolean&nbsp;passwordProtected,
+ <a href="../model/SharedResourceType.html" title="enum class in cloudpage.model">SharedResourceType</a>&nbsp;type)</span></div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(java.lang.String,long,java.time.Instant,boolean,cloudpage.model.SharedResourceType,cloudpage.model.SecureSendMode,java.util.List)">
+<h3>PublicSecureSendDto</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">PublicSecureSendDto</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
  long&nbsp;sizeBytes,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt,
  boolean&nbsp;passwordProtected,
- <a href="../model/SharedResourceType.html" title="enum class in cloudpage.model">SharedResourceType</a>&nbsp;resourceType)</span></div>
+ <a href="../model/SharedResourceType.html" title="enum class in cloudpage.model">SharedResourceType</a>&nbsp;resourceType,
+ <a href="../model/SecureSendMode.html" title="enum class in cloudpage.model">SecureSendMode</a>&nbsp;mode,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a>&gt;&nbsp;permissions)</span></div>
 <div class="block">Creates an instance of a <code>PublicSecureSendDto</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -203,6 +233,8 @@ loadScripts(document, 'script');</script>
 <dd><code>expiresAt</code> - the value for the <code>expiresAt</code> record component</dd>
 <dd><code>passwordProtected</code> - the value for the <code>passwordProtected</code> record component</dd>
 <dd><code>resourceType</code> - the value for the <code>resourceType</code> record component</dd>
+<dd><code>mode</code> - the value for the <code>mode</code> record component</dd>
+<dd><code>permissions</code> - the value for the <code>permissions</code> record component</dd>
 </dl>
 </section>
 </li>
@@ -307,6 +339,28 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the value of the <code>resourceType</code> record component</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="mode()">
+<h3>mode</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../model/SecureSendMode.html" title="enum class in cloudpage.model">SecureSendMode</a></span>&nbsp;<span class="element-name">mode</span>()</div>
+<div class="block">Returns the value of the <code>mode</code> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <code>mode</code> record component</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="permissions()">
+<h3>permissions</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a>&gt;</span>&nbsp;<span class="element-name">permissions</span>()</div>
+<div class="block">Returns the value of the <code>permissions</code> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <code>permissions</code> record component</dd>
 </dl>
 </section>
 </li>

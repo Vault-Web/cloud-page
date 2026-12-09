@@ -53,6 +53,14 @@ loadScripts(document, 'script');</script>
 <a href="#I:A">A</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:J">J</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:N">N</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:Q">Q</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a><span class="vertical-separator">|</span><a href="serialized-form.html">Serialized&nbsp;Form</a>
 <h2 class="title" id="I:A">A</h2>
 <dl class="index">
+<dt><a href="cloudpage/dto/SecureSendEventDto.html#action()" class="member-name-link">action()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/SecureSendEventDto.html" title="class in cloudpage.dto">SecureSendEventDto</a></dt>
+<dd>
+<div class="block">Returns the value of the <code>action</code> record component.</div>
+</dd>
+<dt><a href="cloudpage/controller/SecureSendController.html#activity(java.lang.String)" class="member-name-link">activity(String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/SecureSendController.html" title="class in cloudpage.controller">SecureSendController</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/service/SecureSendService.html#activity(java.lang.String,java.lang.String)" class="member-name-link">activity(String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/controller/CommentController.html#addComment(cloudpage.dto.CreateCommentRequest)" class="member-name-link">addComment(CreateCommentRequest)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/CommentController.html" title="class in cloudpage.controller">CommentController</a></dt>
 <dd>
 <div class="block">Adds a new comment on a file or folder.</div>
@@ -65,6 +73,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the value of the <a href="./cloudpage/ratelimit/RateLimitDecision.html#param-allowed"><code>allowed</code></a> record component.</div>
 </dd>
+<dt><a href="cloudpage/model/SecureSend.html#allows(cloudpage.model.GuestPermission)" class="member-name-link">allows(GuestPermission)</a> - Method in class cloudpage.model.<a href="cloudpage/model/SecureSend.html" title="class in cloudpage.model">SecureSend</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/Application.html" class="type-name-link" title="class in cloudpage">Application</a> - Class in <a href="cloudpage/package-summary.html">cloudpage</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/Application.html#%3Cinit%3E()" class="member-name-link">Application()</a> - Constructor for class cloudpage.<a href="cloudpage/Application.html" title="class in cloudpage">Application</a></dt>
@@ -165,13 +175,15 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Lists one level of a folder link so the recipient can navigate it.</div>
 </dd>
+<dt><a href="cloudpage/model/SecureSendMode.html#CONTRIBUTE" class="member-name-link">CONTRIBUTE</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/SecureSendMode.html" title="enum class in cloudpage.model">SecureSendMode</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/config/CorsConfig.html" class="type-name-link" title="class in cloudpage.config">CorsConfig</a> - Class in <a href="cloudpage/config/package-summary.html">cloudpage.config</a></dt>
 <dd>
 <div class="block">Global CORS configuration for the application.</div>
 </dd>
 <dt><a href="cloudpage/config/CorsConfig.html#%3Cinit%3E()" class="member-name-link">CorsConfig()</a> - Constructor for class cloudpage.config.<a href="cloudpage/config/CorsConfig.html" title="class in cloudpage.config">CorsConfig</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="cloudpage/config/CorsConfig.html#corsFilter()" class="member-name-link">corsFilter()</a> - Method in class cloudpage.config.<a href="cloudpage/config/CorsConfig.html" title="class in cloudpage.config">CorsConfig</a></dt>
+<dt><a href="cloudpage/config/CorsConfig.html#corsFilter(java.lang.String)" class="member-name-link">corsFilter(String)</a> - Method in class cloudpage.config.<a href="cloudpage/config/CorsConfig.html" title="class in cloudpage.config">CorsConfig</a></dt>
 <dd>
 <div class="block">Defines a CORS filter that applies the CORS configuration to all endpoints.</div>
 </dd>
@@ -185,6 +197,12 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Creates a link to a file or a folder.</div>
 </dd>
+<dt><a href="cloudpage/service/SecureSendService.html#create(cloudpage.model.User,java.lang.String,java.time.Instant,java.lang.String,cloudpage.model.SecureSendMode)" class="member-name-link">create(User, String, Instant, String, SecureSendMode)</a> - Method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/service/SecureSendService.html#create(cloudpage.model.User,java.lang.String,java.time.Instant,java.lang.String,cloudpage.model.SecureSendMode,java.util.Collection)" class="member-name-link">create(User, String, Instant, String, SecureSendMode, Collection&lt;GuestPermission&gt;)</a> - Method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/GuestPermission.html#CREATE_FOLDER" class="member-name-link">CREATE_FOLDER</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/dto/CreateCommentRequest.html" class="type-name-link" title="class in cloudpage.dto">CreateCommentRequest</a> - Class in <a href="cloudpage/dto/package-summary.html">cloudpage.dto</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/dto/CreateCommentRequest.html#%3Cinit%3E()" class="member-name-link">CreateCommentRequest()</a> - Constructor for class cloudpage.dto.<a href="cloudpage/dto/CreateCommentRequest.html" title="class in cloudpage.dto">CreateCommentRequest</a></dt>
@@ -211,6 +229,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Creates a subfolder inside a folder share.</div>
 </dd>
+<dt><a href="cloudpage/controller/SecureSendController.html#createGuestFolder(java.lang.String,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">createGuestFolder(String, String, String, String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/SecureSendController.html" title="class in cloudpage.controller">SecureSendController</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/service/SecureSendService.html#createGuestFolder(java.lang.String,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">createGuestFolder(String, String, String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/dto/CreateResourceShareRequest.html" class="type-name-link" title="class in cloudpage.dto">CreateResourceShareRequest</a> - Class in <a href="cloudpage/dto/package-summary.html">cloudpage.dto</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/dto/CreateResourceShareRequest.html#%3Cinit%3E()" class="member-name-link">CreateResourceShareRequest()</a> - Constructor for class cloudpage.dto.<a href="cloudpage/dto/CreateResourceShareRequest.html" title="class in cloudpage.dto">CreateResourceShareRequest</a></dt>
@@ -226,9 +248,13 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:D">D</h2>
 <dl class="index">
+<dt><a href="cloudpage/model/GuestPermission.html#decode(int)" class="member-name-link">decode(int)</a> - Static method in enum class cloudpage.model.<a href="cloudpage/model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/controller/SecureSendController.html#delete(java.lang.String)" class="member-name-link">delete(String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/SecureSendController.html" title="class in cloudpage.controller">SecureSendController</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/service/SecureSendService.html#delete(java.lang.String,java.lang.String)" class="member-name-link">delete(String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/GuestPermission.html#DELETE" class="member-name-link">DELETE</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/repository/SecureSendRepository.html#deleteByExpiresAtBefore(java.time.Instant)" class="member-name-link">deleteByExpiresAtBefore(Instant)</a> - Method in interface cloudpage.repository.<a href="cloudpage/repository/SecureSendRepository.html" title="interface in cloudpage.repository">SecureSendRepository</a></dt>
 <dd>&nbsp;</dd>
@@ -240,6 +266,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Deletes a comment by ID.</div>
 </dd>
+<dt><a href="cloudpage/model/SecureSendEvent.Action.html#DELETED" class="member-name-link">DELETED</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/SecureSendEvent.Action.html" title="enum class in cloudpage.model">SecureSendEvent.Action</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/controller/ResourceShareController.html#deleteEntry(java.lang.String,java.lang.String)" class="member-name-link">deleteEntry(String, String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/ResourceShareController.html" title="class in cloudpage.controller">ResourceShareController</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/service/SecureSendService.html#deleteExpiredRecords()" class="member-name-link">deleteExpiredRecords()</a> - Method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
@@ -275,11 +303,17 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Filters each HTTP request to validate JWT tokens.</div>
 </dd>
+<dt><a href="cloudpage/model/SecureSendMode.html#download" class="member-name-link">download</a> - Variable in enum class cloudpage.model.<a href="cloudpage/model/SecureSendMode.html" title="enum class in cloudpage.model">SecureSendMode</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/controller/SecureSendController.html#download(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">download(String, String, String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/SecureSendController.html" title="class in cloudpage.controller">SecureSendController</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/GuestPermission.html#DOWNLOAD" class="member-name-link">DOWNLOAD</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/model/SharePermission.html#DOWNLOAD" class="member-name-link">DOWNLOAD</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/SharePermission.html" title="enum class in cloudpage.model">SharePermission</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/ratelimit/RateLimitCategory.html#DOWNLOAD" class="member-name-link">DOWNLOAD</a> - Enum constant in enum class cloudpage.ratelimit.<a href="cloudpage/ratelimit/RateLimitCategory.html" title="enum class in cloudpage.ratelimit">RateLimitCategory</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/SecureSendEvent.Action.html#DOWNLOADED" class="member-name-link">DOWNLOADED</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/SecureSendEvent.Action.html" title="enum class in cloudpage.model">SecureSendEvent.Action</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/controller/FileController.html#downloadFile(java.lang.String)" class="member-name-link">downloadFile(String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/FileController.html" title="class in cloudpage.controller">FileController</a></dt>
 <dd>&nbsp;</dd>
@@ -308,7 +342,13 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/controller/ResourceShareController.html#editFile(java.lang.String,java.lang.String,org.springframework.web.multipart.MultipartFile,java.lang.String)" class="member-name-link">editFile(String, String, MultipartFile, String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/ResourceShareController.html" title="class in cloudpage.controller">ResourceShareController</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/GuestPermission.html#encode(java.util.Collection)" class="member-name-link">encode(Collection&lt;GuestPermission&gt;)</a> - Static method in enum class cloudpage.model.<a href="cloudpage/model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/dto/CreatedSecureSend.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/CreatedSecureSend.html" title="class in cloudpage.dto">CreatedSecureSend</a></dt>
+<dd>
+<div class="block">Indicates whether some other object is "equal to" this one.</div>
+</dd>
+<dt><a href="cloudpage/dto/GuestPermissionsRequest.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/GuestPermissionsRequest.html" title="class in cloudpage.dto">GuestPermissionsRequest</a></dt>
 <dd>
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
 </dd>
@@ -317,6 +357,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
 </dd>
 <dt><a href="cloudpage/dto/ResourceShareDto.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/ResourceShareDto.html" title="class in cloudpage.dto">ResourceShareDto</a></dt>
+<dd>
+<div class="block">Indicates whether some other object is "equal to" this one.</div>
+</dd>
+<dt><a href="cloudpage/dto/SecureSendEventDto.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/SecureSendEventDto.html" title="class in cloudpage.dto">SecureSendEventDto</a></dt>
 <dd>
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
 </dd>
@@ -404,6 +448,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the value of the <code>fileName</code> record component.</div>
 </dd>
+<dt><a href="cloudpage/dto/SecureSendEventDto.html#fileName()" class="member-name-link">fileName()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/SecureSendEventDto.html" title="class in cloudpage.dto">SecureSendEventDto</a></dt>
+<dd>
+<div class="block">Returns the value of the <code>fileName</code> record component.</div>
+</dd>
 <dt><a href="cloudpage/exceptions/FileNotFoundException.html" class="type-name-link" title="class in cloudpage.exceptions">FileNotFoundException</a> - Exception Class in <a href="cloudpage/exceptions/package-summary.html">cloudpage.exceptions</a></dt>
 <dd>
 <div class="block">Sample class to throw File Not Found Exception</div>
@@ -481,11 +529,15 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/repository/UserRepository.html#findByUsername(java.lang.String)" class="member-name-link">findByUsername(String)</a> - Method in interface cloudpage.repository.<a href="cloudpage/repository/UserRepository.html" title="interface in cloudpage.repository">UserRepository</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="cloudpage/repository/SecureSendEventRepository.html#findTop40ByShareIdAndOccurredAtAfterOrderByOccurredAtDescIdDesc(java.lang.String,java.time.Instant)" class="member-name-link">findTop40ByShareIdAndOccurredAtAfterOrderByOccurredAtDescIdDesc(String, Instant)</a> - Method in interface cloudpage.repository.<a href="cloudpage/repository/SecureSendEventRepository.html" title="interface in cloudpage.repository">SecureSendEventRepository</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/dto/SharedFolderResource.html#folder()" class="member-name-link">folder()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/SharedFolderResource.html" title="class in cloudpage.dto">SharedFolderResource</a></dt>
 <dd>
 <div class="block">Returns the value of the <code>folder</code> record component.</div>
 </dd>
 <dt><a href="cloudpage/model/SharedResourceType.html#FOLDER" class="member-name-link">FOLDER</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/SharedResourceType.html" title="enum class in cloudpage.model">SharedResourceType</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/SecureSendEvent.Action.html#FOLDER_CREATED" class="member-name-link">FOLDER_CREATED</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/SecureSendEvent.Action.html" title="enum class in cloudpage.model">SecureSendEvent.Action</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/dto/FolderContentItemDto.html" class="type-name-link" title="class in cloudpage.dto">FolderContentItemDto</a> - Class in <a href="cloudpage/dto/package-summary.html">cloudpage.dto</a></dt>
 <dd>&nbsp;</dd>
@@ -602,6 +654,18 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/exceptions/GlobalExceptionHandler.html#%3Cinit%3E()" class="member-name-link">GlobalExceptionHandler()</a> - Constructor for class cloudpage.exceptions.<a href="cloudpage/exceptions/GlobalExceptionHandler.html" title="class in cloudpage.exceptions">GlobalExceptionHandler</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="cloudpage/service/SecureSendService.html#guestFileRevision(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">guestFileRevision(String, String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/GuestPermission.html" class="type-name-link" title="enum class in cloudpage.model">GuestPermission</a> - Enum Class in <a href="cloudpage/model/package-summary.html">cloudpage.model</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/dto/GuestPermissionsRequest.html" class="type-name-link" title="class in cloudpage.dto">GuestPermissionsRequest</a> - Record Class in <a href="cloudpage/dto/package-summary.html">cloudpage.dto</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/dto/GuestPermissionsRequest.html#%3Cinit%3E(java.util.Set)" class="member-name-link">GuestPermissionsRequest(Set&lt;GuestPermission&gt;)</a> - Constructor for record class cloudpage.dto.<a href="cloudpage/dto/GuestPermissionsRequest.html" title="class in cloudpage.dto">GuestPermissionsRequest</a></dt>
+<dd>
+<div class="block">Creates an instance of a <code>GuestPermissionsRequest</code> record class.</div>
+</dd>
+<dt><a href="cloudpage/controller/SecureSendController.html#guestRevision(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">guestRevision(String, String, String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/SecureSendController.html" title="class in cloudpage.controller">SecureSendController</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:H">H</h2>
 <dl class="index">
@@ -635,11 +699,19 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
 </dd>
+<dt><a href="cloudpage/dto/GuestPermissionsRequest.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/GuestPermissionsRequest.html" title="class in cloudpage.dto">GuestPermissionsRequest</a></dt>
+<dd>
+<div class="block">Returns a hash code value for this object.</div>
+</dd>
 <dt><a href="cloudpage/dto/PublicSecureSendDto.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/PublicSecureSendDto.html" title="class in cloudpage.dto">PublicSecureSendDto</a></dt>
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
 </dd>
 <dt><a href="cloudpage/dto/ResourceShareDto.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/ResourceShareDto.html" title="class in cloudpage.dto">ResourceShareDto</a></dt>
+<dd>
+<div class="block">Returns a hash code value for this object.</div>
+</dd>
+<dt><a href="cloudpage/dto/SecureSendEventDto.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/SecureSendEventDto.html" title="class in cloudpage.dto">SecureSendEventDto</a></dt>
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
 </dd>
@@ -769,6 +841,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Loads a file as a downloadable <code>Resource</code>, together with an ETag and last-modified
  timestamp derived from its size and modification time (at the filesystem's full precision).</div>
 </dd>
+<dt><a href="cloudpage/repository/SecureSendRepository.html#lockByIdAndOwnerId(java.lang.String,java.lang.String)" class="member-name-link">lockByIdAndOwnerId(String, String)</a> - Method in interface cloudpage.repository.<a href="cloudpage/repository/SecureSendRepository.html" title="interface in cloudpage.repository">SecureSendRepository</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/repository/SecureSendRepository.html#lockByTokenHash(java.lang.String)" class="member-name-link">lockByTokenHash(String)</a> - Method in interface cloudpage.repository.<a href="cloudpage/repository/SecureSendRepository.html" title="interface in cloudpage.repository">SecureSendRepository</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:M">M</h2>
 <dl class="index">
@@ -790,6 +866,16 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Marks a specific notification as read.</div>
 </dd>
+<dt><a href="cloudpage/service/SecureSendService.html#mediaTypeOf(java.nio.file.Path)" class="member-name-link">mediaTypeOf(Path)</a> - Static method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
+<dd>
+<div class="block">The media type a shared file is served as.</div>
+</dd>
+<dt><a href="cloudpage/dto/PublicSecureSendDto.html#mode()" class="member-name-link">mode()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/PublicSecureSendDto.html" title="class in cloudpage.dto">PublicSecureSendDto</a></dt>
+<dd>
+<div class="block">Returns the value of the <code>mode</code> record component.</div>
+</dd>
+<dt><a href="cloudpage/model/SecureSend.html#modeOrDefault()" class="member-name-link">modeOrDefault()</a> - Method in class cloudpage.model.<a href="cloudpage/model/SecureSend.html" title="class in cloudpage.model">SecureSend</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/util/FileUtils.html#move(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">move(String, String, String)</a> - Static method in class cloudpage.util.<a href="cloudpage/util/FileUtils.html" title="class in cloudpage.util">FileUtils</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/service/FileService.html#moveFile(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">moveFile(String, String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/FileService.html" title="class in cloudpage.service">FileService</a></dt>
@@ -838,11 +924,21 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:O">O</h2>
 <dl class="index">
+<dt><a href="cloudpage/dto/SecureSendEventDto.html#occurredAt()" class="member-name-link">occurredAt()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/SecureSendEventDto.html" title="class in cloudpage.dto">SecureSendEventDto</a></dt>
+<dd>
+<div class="block">Returns the value of the <code>occurredAt</code> record component.</div>
+</dd>
+<dt><a href="cloudpage/controller/SecureSendController.html#open(java.lang.String,java.lang.String)" class="member-name-link">open(String, String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/SecureSendController.html" title="class in cloudpage.controller">SecureSendController</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/service/SecureSendService.html#open(java.lang.String,java.lang.String)" class="member-name-link">open(String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/config/OpenApiConfig.html" class="type-name-link" title="class in cloudpage.config">OpenApiConfig</a> - Class in <a href="cloudpage/config/package-summary.html">cloudpage.config</a></dt>
 <dd>
 <div class="block">Configuration class for OpenAPI / Swagger documentation.</div>
 </dd>
 <dt><a href="cloudpage/config/OpenApiConfig.html#%3Cinit%3E()" class="member-name-link">OpenApiConfig()</a> - Constructor for class cloudpage.config.<a href="cloudpage/config/OpenApiConfig.html" title="class in cloudpage.config">OpenApiConfig</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/SecureSendEvent.Action.html#OPENED" class="member-name-link">OPENED</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/SecureSendEvent.Action.html" title="enum class in cloudpage.model">SecureSendEvent.Action</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/dto/SharedFolderResource.html#ownerRoot()" class="member-name-link">ownerRoot()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/SharedFolderResource.html" title="class in cloudpage.dto">SharedFolderResource</a></dt>
 <dd>
@@ -877,15 +973,27 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="cloudpage/scan/ScanStatus.html#PENDING" class="member-name-link">PENDING</a> - Enum constant in enum class cloudpage.scan.<a href="cloudpage/scan/ScanStatus.html" title="enum class in cloudpage.scan">ScanStatus</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="cloudpage/dto/GuestPermissionsRequest.html#permissions()" class="member-name-link">permissions()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/GuestPermissionsRequest.html" title="class in cloudpage.dto">GuestPermissionsRequest</a></dt>
+<dd>
+<div class="block">Returns the value of the <code>permissions</code> record component.</div>
+</dd>
+<dt><a href="cloudpage/dto/PublicSecureSendDto.html#permissions()" class="member-name-link">permissions()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/PublicSecureSendDto.html" title="class in cloudpage.dto">PublicSecureSendDto</a></dt>
+<dd>
+<div class="block">Returns the value of the <code>permissions</code> record component.</div>
+</dd>
 <dt><a href="cloudpage/dto/ResourceShareDto.html#permissions()" class="member-name-link">permissions()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/ResourceShareDto.html" title="class in cloudpage.dto">ResourceShareDto</a></dt>
 <dd>
 <div class="block">Returns the value of the <code>permissions</code> record component.</div>
 </dd>
+<dt><a href="cloudpage/model/SecureSend.html#permissions()" class="member-name-link">permissions()</a> - Method in class cloudpage.model.<a href="cloudpage/model/SecureSend.html" title="class in cloudpage.model">SecureSend</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/ratelimit/RateLimitProperties.Policy.html#%3Cinit%3E()" class="member-name-link">Policy()</a> - Constructor for class cloudpage.ratelimit.<a href="cloudpage/ratelimit/RateLimitProperties.Policy.html" title="class in cloudpage.ratelimit">RateLimitProperties.Policy</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/ratelimit/RateLimitProperties.Policy.html#%3Cinit%3E(int,java.time.Duration)" class="member-name-link">Policy(int, Duration)</a> - Constructor for class cloudpage.ratelimit.<a href="cloudpage/ratelimit/RateLimitProperties.Policy.html" title="class in cloudpage.ratelimit">RateLimitProperties.Policy</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/security/PublicPaths.html#PREFIXES" class="member-name-link">PREFIXES</a> - Static variable in class cloudpage.security.<a href="cloudpage/security/PublicPaths.html" title="class in cloudpage.security">PublicPaths</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/service/SecureSendService.html#preview(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">preview(String, String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/security/PublicPaths.html" class="type-name-link" title="class in cloudpage.security">PublicPaths</a> - Class in <a href="cloudpage/security/package-summary.html">cloudpage.security</a></dt>
 <dd>
@@ -899,6 +1007,8 @@ loadScripts(document, 'script');</script>
  describe what is on offer, never the location of the resource inside the owner's storage.</div>
 </dd>
 <dt><a href="cloudpage/dto/PublicSecureSendDto.html#%3Cinit%3E(java.lang.String,long,java.time.Instant,boolean,cloudpage.model.SharedResourceType)" class="member-name-link">PublicSecureSendDto(String, long, Instant, boolean, SharedResourceType)</a> - Constructor for record class cloudpage.dto.<a href="cloudpage/dto/PublicSecureSendDto.html" title="class in cloudpage.dto">PublicSecureSendDto</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/dto/PublicSecureSendDto.html#%3Cinit%3E(java.lang.String,long,java.time.Instant,boolean,cloudpage.model.SharedResourceType,cloudpage.model.SecureSendMode,java.util.List)" class="member-name-link">PublicSecureSendDto(String, long, Instant, boolean, SharedResourceType, SecureSendMode, List&lt;GuestPermission&gt;)</a> - Constructor for record class cloudpage.dto.<a href="cloudpage/dto/PublicSecureSendDto.html" title="class in cloudpage.dto">PublicSecureSendDto</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>PublicSecureSendDto</code> record class.</div>
 </dd>
@@ -908,6 +1018,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Permanently removes an item from the owning user's trash.</div>
 </dd>
+<dt><a href="cloudpage/repository/SecureSendEventRepository.html#purgeBefore(java.time.Instant)" class="member-name-link">purgeBefore(Instant)</a> - Method in interface cloudpage.repository.<a href="cloudpage/repository/SecureSendEventRepository.html" title="interface in cloudpage.repository">SecureSendEventRepository</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/service/TrashService.html#purgeExpired()" class="member-name-link">purgeExpired()</a> - Method in class cloudpage.service.<a href="cloudpage/service/TrashService.html" title="class in cloudpage.service">TrashService</a></dt>
 <dd>
 <div class="block">Permanently removes expired trash entries on the configured schedule.</div>
@@ -968,12 +1080,16 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Restores an unexpired owner's link without changing its token or other settings.</div>
 </dd>
+<dt><a href="cloudpage/model/SecureSendMode.html#READ_ONLY" class="member-name-link">READ_ONLY</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/SecureSendMode.html" title="enum class in cloudpage.model">SecureSendMode</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/service/FileService.html#readFileContent(java.lang.String,java.lang.String)" class="member-name-link">readFileContent(String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/FileService.html" title="class in cloudpage.service">FileService</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/dto/ResourceShareDto.html#recipientUsername()" class="member-name-link">recipientUsername()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/ResourceShareDto.html" title="class in cloudpage.dto">ResourceShareDto</a></dt>
 <dd>
 <div class="block">Returns the value of the <code>recipientUsername</code> record component.</div>
 </dd>
+<dt><a href="cloudpage/repository/SecureSendRepository.html#recordAccess(java.lang.String,java.time.Instant)" class="member-name-link">recordAccess(String, Instant)</a> - Method in interface cloudpage.repository.<a href="cloudpage/repository/SecureSendRepository.html" title="interface in cloudpage.repository">SecureSendRepository</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/scan/ScanJob.html#recordResult(cloudpage.scan.FileScanResult)" class="member-name-link">recordResult(FileScanResult)</a> - Method in class cloudpage.scan.<a href="cloudpage/scan/ScanJob.html" title="class in cloudpage.scan">ScanJob</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/util/FileUtils.html#rejectTrashPath(java.nio.file.Path)" class="member-name-link">rejectTrashPath(Path)</a> - Static method in class cloudpage.util.<a href="cloudpage/util/FileUtils.html" title="class in cloudpage.util">FileUtils</a></dt>
@@ -988,6 +1104,14 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="cloudpage/controller/ResourceShareController.html#rename(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">rename(String, String, String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/ResourceShareController.html" title="class in cloudpage.controller">ResourceShareController</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/GuestPermission.html#RENAME" class="member-name-link">RENAME</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/SecureSendEvent.Action.html#RENAMED" class="member-name-link">RENAMED</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/SecureSendEvent.Action.html" title="enum class in cloudpage.model">SecureSendEvent.Action</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/controller/SecureSendController.html#renameGuestEntry(java.lang.String,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">renameGuestEntry(String, String, String, String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/SecureSendController.html" title="class in cloudpage.controller">SecureSendController</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/service/SecureSendService.html#renameGuestEntry(java.lang.String,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">renameGuestEntry(String, String, String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/service/ResourceShareService.html#renameInShare(java.lang.String,cloudpage.model.User,java.lang.String,java.lang.String)" class="member-name-link">renameInShare(String, User, String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/ResourceShareService.html" title="class in cloudpage.service">ResourceShareService</a></dt>
 <dd>
 <div class="block">Renames a file or folder inside a share, keeping its parent.</div>
@@ -996,10 +1120,18 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/controller/FolderController.html#renameOrMoveFolder(java.lang.String,java.lang.String,boolean)" class="member-name-link">renameOrMoveFolder(String, String, boolean)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/FolderController.html" title="class in cloudpage.controller">FolderController</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/GuestPermission.html#REPLACE" class="member-name-link">REPLACE</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/util/FileUtils.html#replaceAtomically(java.nio.file.Path,java.io.InputStream)" class="member-name-link">replaceAtomically(Path, InputStream)</a> - Static method in class cloudpage.util.<a href="cloudpage/util/FileUtils.html" title="class in cloudpage.util">FileUtils</a></dt>
 <dd>
 <div class="block">Writes <code>content</code> to <code>target</code> so that the target is never left half-written.</div>
 </dd>
+<dt><a href="cloudpage/model/SecureSendEvent.Action.html#REPLACED" class="member-name-link">REPLACED</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/SecureSendEvent.Action.html" title="enum class in cloudpage.model">SecureSendEvent.Action</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/service/SecureSendService.html#replaceGuestFile(java.lang.String,java.lang.String,java.lang.String,java.lang.String,org.springframework.web.multipart.MultipartFile)" class="member-name-link">replaceGuestFile(String, String, String, String, MultipartFile)</a> - Method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/controller/SecureSendController.html#replaceGuestFile(java.lang.String,java.lang.String,org.springframework.web.multipart.MultipartFile,java.lang.String,java.lang.String)" class="member-name-link">replaceGuestFile(String, String, MultipartFile, String, String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/SecureSendController.html" title="class in cloudpage.controller">SecureSendController</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/service/SecureSendService.html#resolve(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">resolve(String, String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
 <dd>
 <div class="block">Resolves the shared file itself, or one file inside a shared folder.</div>
@@ -1176,8 +1308,26 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/dto/SecureSendDto.html" class="type-name-link" title="class in cloudpage.dto">SecureSendDto</a> - Class in <a href="cloudpage/dto/package-summary.html">cloudpage.dto</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="cloudpage/dto/SecureSendDto.html#%3Cinit%3E()" class="member-name-link">SecureSendDto()</a> - Constructor for class cloudpage.dto.<a href="cloudpage/dto/SecureSendDto.html" title="class in cloudpage.dto">SecureSendDto</a></dt>
+<dt><a href="cloudpage/dto/SecureSendDto.html#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,cloudpage.model.SharedResourceType,java.time.Instant,java.time.Instant,boolean,boolean,boolean,java.time.Instant)" class="member-name-link">SecureSendDto(String, String, String, SharedResourceType, Instant, Instant, boolean, boolean, boolean, Instant)</a> - Constructor for class cloudpage.dto.<a href="cloudpage/dto/SecureSendDto.html" title="class in cloudpage.dto">SecureSendDto</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/SecureSendEvent.html" class="type-name-link" title="class in cloudpage.model">SecureSendEvent</a> - Class in <a href="cloudpage/model/package-summary.html">cloudpage.model</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/SecureSendEvent.html#%3Cinit%3E(cloudpage.model.SecureSend,cloudpage.model.SecureSendEvent.Action,java.lang.String,java.time.Instant)" class="member-name-link">SecureSendEvent(SecureSend, SecureSendEvent.Action, String, Instant)</a> - Constructor for class cloudpage.model.<a href="cloudpage/model/SecureSendEvent.html" title="class in cloudpage.model">SecureSendEvent</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/SecureSendEvent.Action.html" class="type-name-link" title="enum class in cloudpage.model">SecureSendEvent.Action</a> - Enum Class in <a href="cloudpage/model/package-summary.html">cloudpage.model</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/dto/SecureSendEventDto.html" class="type-name-link" title="class in cloudpage.dto">SecureSendEventDto</a> - Record Class in <a href="cloudpage/dto/package-summary.html">cloudpage.dto</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/dto/SecureSendEventDto.html#%3Cinit%3E(cloudpage.model.SecureSendEvent.Action,java.lang.String,java.time.Instant)" class="member-name-link">SecureSendEventDto(SecureSendEvent.Action, String, Instant)</a> - Constructor for record class cloudpage.dto.<a href="cloudpage/dto/SecureSendEventDto.html" title="class in cloudpage.dto">SecureSendEventDto</a></dt>
+<dd>
+<div class="block">Creates an instance of a <code>SecureSendEventDto</code> record class.</div>
+</dd>
+<dt><a href="cloudpage/repository/SecureSendEventRepository.html" class="type-name-link" title="interface in cloudpage.repository">SecureSendEventRepository</a> - Interface in <a href="cloudpage/repository/package-summary.html">cloudpage.repository</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/SecureSendMode.html" class="type-name-link" title="enum class in cloudpage.model">SecureSendMode</a> - Enum Class in <a href="cloudpage/model/package-summary.html">cloudpage.model</a></dt>
+<dd>
+<div class="block">Permissions for an external link.</div>
+</dd>
 <dt><a href="cloudpage/repository/SecureSendRepository.html" class="type-name-link" title="interface in cloudpage.repository">SecureSendRepository</a> - Interface in <a href="cloudpage/repository/package-summary.html">cloudpage.repository</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/dto/SecureSendResource.html" class="type-name-link" title="class in cloudpage.dto">SecureSendResource</a> - Class in <a href="cloudpage/dto/package-summary.html">cloudpage.dto</a></dt>
@@ -1190,7 +1340,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Creates, lists, revokes, reactivates, and resolves external links to files and folders.</div>
 </dd>
-<dt><a href="cloudpage/service/SecureSendService.html#%3Cinit%3E(cloudpage.repository.SecureSendRepository,cloudpage.repository.UserRepository,cloudpage.service.FolderService,cloudpage.service.FileService,org.springframework.security.crypto.password.PasswordEncoder)" class="member-name-link">SecureSendService(SecureSendRepository, UserRepository, FolderService, FileService, PasswordEncoder)</a> - Constructor for class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
+<dt><a href="cloudpage/service/SecureSendService.html#%3Cinit%3E(cloudpage.repository.SecureSendRepository,cloudpage.repository.UserRepository,cloudpage.service.FolderService,cloudpage.service.FileService,org.springframework.security.crypto.password.PasswordEncoder,cloudpage.repository.SecureSendEventRepository,cloudpage.service.TrashService)" class="member-name-link">SecureSendService(SecureSendRepository, UserRepository, FolderService, FileService, PasswordEncoder, SecureSendEventRepository, TrashService)</a> - Constructor for class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/exceptions/SecureSendUnavailableException.html" class="type-name-link" title="class in cloudpage.exceptions">SecureSendUnavailableException</a> - Exception Class in <a href="cloudpage/exceptions/package-summary.html">cloudpage.exceptions</a></dt>
 <dd>
@@ -1284,6 +1434,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/util/StorageQuotaLock.Write.html" class="type-name-link" title="interface in cloudpage.util">StorageQuotaLock.Write</a> - Interface in <a href="cloudpage/util/package-summary.html">cloudpage.util</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="cloudpage/service/SecureSendService.html#supportsInlinePreview(java.lang.String)" class="member-name-link">supportsInlinePreview(String)</a> - Static method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:T">T</h2>
 <dl class="index">
@@ -1303,11 +1455,19 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns a string representation of this record class.</div>
 </dd>
+<dt><a href="cloudpage/dto/GuestPermissionsRequest.html#toString()" class="member-name-link">toString()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/GuestPermissionsRequest.html" title="class in cloudpage.dto">GuestPermissionsRequest</a></dt>
+<dd>
+<div class="block">Returns a string representation of this record class.</div>
+</dd>
 <dt><a href="cloudpage/dto/PublicSecureSendDto.html#toString()" class="member-name-link">toString()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/PublicSecureSendDto.html" title="class in cloudpage.dto">PublicSecureSendDto</a></dt>
 <dd>
 <div class="block">Returns a string representation of this record class.</div>
 </dd>
 <dt><a href="cloudpage/dto/ResourceShareDto.html#toString()" class="member-name-link">toString()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/ResourceShareDto.html" title="class in cloudpage.dto">ResourceShareDto</a></dt>
+<dd>
+<div class="block">Returns a string representation of this record class.</div>
+</dd>
+<dt><a href="cloudpage/dto/SecureSendEventDto.html#toString()" class="member-name-link">toString()</a> - Method in record class cloudpage.dto.<a href="cloudpage/dto/SecureSendEventDto.html" title="class in cloudpage.dto">SecureSendEventDto</a></dt>
 <dd>
 <div class="block">Returns a string representation of this record class.</div>
 </dd>
@@ -1357,6 +1517,10 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/repository/TrashEntryRepository.html" class="type-name-link" title="interface in cloudpage.repository">TrashEntryRepository</a> - Interface in <a href="cloudpage/repository/package-summary.html">cloudpage.repository</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="cloudpage/controller/SecureSendController.html#trashGuestEntry(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">trashGuestEntry(String, String, String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/SecureSendController.html" title="class in cloudpage.controller">SecureSendController</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/service/SecureSendService.html#trashGuestEntry(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">trashGuestEntry(String, String, String)</a> - Method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/service/TrashService.html" class="type-name-link" title="class in cloudpage.service">TrashService</a> - Class in <a href="cloudpage/service/package-summary.html">cloudpage.service</a></dt>
 <dd>
 <div class="block">Implements a per-user trash (soft delete).</div>
@@ -1378,9 +1542,27 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/exceptions/UnauthorizedAccessException.html#%3Cinit%3E(java.lang.String)" class="member-name-link">UnauthorizedAccessException(String)</a> - Constructor for exception class cloudpage.exceptions.<a href="cloudpage/exceptions/UnauthorizedAccessException.html" title="class in cloudpage.exceptions">UnauthorizedAccessException</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="cloudpage/controller/SecureSendController.html#updateGuestPermissions(java.lang.String,cloudpage.dto.GuestPermissionsRequest)" class="member-name-link">updateGuestPermissions(String, GuestPermissionsRequest)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/SecureSendController.html" title="class in cloudpage.controller">SecureSendController</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/service/SecureSendService.html#updatePermissions(java.lang.String,java.lang.String,java.util.Collection)" class="member-name-link">updatePermissions(String, String, Collection&lt;GuestPermission&gt;)</a> - Method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/SecureSendMode.html#upload" class="member-name-link">upload</a> - Variable in enum class cloudpage.model.<a href="cloudpage/model/SecureSendMode.html" title="enum class in cloudpage.model">SecureSendMode</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/service/SecureSendService.html#upload(java.lang.String,java.lang.String,java.lang.String,org.springframework.web.multipart.MultipartFile)" class="member-name-link">upload(String, String, String, MultipartFile)</a> - Method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/controller/ResourceShareController.html#upload(java.lang.String,java.lang.String,org.springframework.web.multipart.MultipartFile)" class="member-name-link">upload(String, String, MultipartFile)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/ResourceShareController.html" title="class in cloudpage.controller">ResourceShareController</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="cloudpage/service/SecureSendService.html#upload(java.lang.String,java.lang.String,org.springframework.web.multipart.MultipartFile)" class="member-name-link">upload(String, String, MultipartFile)</a> - Method in class cloudpage.service.<a href="cloudpage/service/SecureSendService.html" title="class in cloudpage.service">SecureSendService</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/controller/SecureSendController.html#upload(java.lang.String,org.springframework.web.multipart.MultipartFile,java.lang.String,java.lang.String)" class="member-name-link">upload(String, MultipartFile, String, String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/SecureSendController.html" title="class in cloudpage.controller">SecureSendController</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/GuestPermission.html#UPLOAD" class="member-name-link">UPLOAD</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/ratelimit/RateLimitCategory.html#UPLOAD" class="member-name-link">UPLOAD</a> - Enum constant in enum class cloudpage.ratelimit.<a href="cloudpage/ratelimit/RateLimitCategory.html" title="enum class in cloudpage.ratelimit">RateLimitCategory</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/SecureSendMode.html#UPLOAD_ONLY" class="member-name-link">UPLOAD_ONLY</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/SecureSendMode.html" title="enum class in cloudpage.model">SecureSendMode</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/SecureSendEvent.Action.html#UPLOADED" class="member-name-link">UPLOADED</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/SecureSendEvent.Action.html" title="enum class in cloudpage.model">SecureSendEvent.Action</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/service/FileService.html#uploadFile(java.lang.String,java.lang.String,org.springframework.web.multipart.MultipartFile,java.lang.Long)" class="member-name-link">uploadFile(String, String, MultipartFile, Long)</a> - Method in class cloudpage.service.<a href="cloudpage/service/FileService.html" title="class in cloudpage.service">FileService</a></dt>
 <dd>
@@ -1443,6 +1625,18 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="cloudpage/security/JwtUtil.html#validateToken(java.lang.String)" class="member-name-link">validateToken(String)</a> - Method in class cloudpage.security.<a href="cloudpage/security/JwtUtil.html" title="class in cloudpage.security">JwtUtil</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/GuestPermission.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class cloudpage.model.<a href="cloudpage/model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a></dt>
+<dd>
+<div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
+<dt><a href="cloudpage/model/SecureSendEvent.Action.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class cloudpage.model.<a href="cloudpage/model/SecureSendEvent.Action.html" title="enum class in cloudpage.model">SecureSendEvent.Action</a></dt>
+<dd>
+<div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
+<dt><a href="cloudpage/model/SecureSendMode.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class cloudpage.model.<a href="cloudpage/model/SecureSendMode.html" title="enum class in cloudpage.model">SecureSendMode</a></dt>
+<dd>
+<div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
 <dt><a href="cloudpage/model/SharedResourceType.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class cloudpage.model.<a href="cloudpage/model/SharedResourceType.html" title="enum class in cloudpage.model">SharedResourceType</a></dt>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
@@ -1462,6 +1656,21 @@ loadScripts(document, 'script');</script>
 <dt><a href="cloudpage/scan/ScanVerdict.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class cloudpage.scan.<a href="cloudpage/scan/ScanVerdict.html" title="enum class in cloudpage.scan">ScanVerdict</a></dt>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
+<dt><a href="cloudpage/model/GuestPermission.html#values()" class="member-name-link">values()</a> - Static method in enum class cloudpage.model.<a href="cloudpage/model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a></dt>
+<dd>
+<div class="block">Returns an array containing the constants of this enum class, in
+the order they are declared.</div>
+</dd>
+<dt><a href="cloudpage/model/SecureSendEvent.Action.html#values()" class="member-name-link">values()</a> - Static method in enum class cloudpage.model.<a href="cloudpage/model/SecureSendEvent.Action.html" title="enum class in cloudpage.model">SecureSendEvent.Action</a></dt>
+<dd>
+<div class="block">Returns an array containing the constants of this enum class, in
+the order they are declared.</div>
+</dd>
+<dt><a href="cloudpage/model/SecureSendMode.html#values()" class="member-name-link">values()</a> - Static method in enum class cloudpage.model.<a href="cloudpage/model/SecureSendMode.html" title="enum class in cloudpage.model">SecureSendMode</a></dt>
+<dd>
+<div class="block">Returns an array containing the constants of this enum class, in
+the order they are declared.</div>
 </dd>
 <dt><a href="cloudpage/model/SharedResourceType.html#values()" class="member-name-link">values()</a> - Static method in enum class cloudpage.model.<a href="cloudpage/model/SharedResourceType.html" title="enum class in cloudpage.model">SharedResourceType</a></dt>
 <dd>
@@ -1496,13 +1705,21 @@ the order they are declared.</div>
 <dd>
 <div class="block">Returns the value of the <code>verdict</code> record component.</div>
 </dd>
+<dt><a href="cloudpage/model/SecureSendMode.html#view" class="member-name-link">view</a> - Variable in enum class cloudpage.model.<a href="cloudpage/model/SecureSendMode.html" title="enum class in cloudpage.model">SecureSendMode</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/controller/ResourceShareController.html#view(java.lang.String,java.lang.String)" class="member-name-link">view(String, String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/ResourceShareController.html" title="class in cloudpage.controller">ResourceShareController</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/controller/SecureSendController.html#view(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">view(String, String, String)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/SecureSendController.html" title="class in cloudpage.controller">SecureSendController</a></dt>
 <dd>
 <div class="block">Serves supported types inline for the guest preview.</div>
 </dd>
+<dt><a href="cloudpage/model/GuestPermission.html#VIEW" class="member-name-link">VIEW</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="cloudpage/model/SharePermission.html#VIEW" class="member-name-link">VIEW</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/SharePermission.html" title="enum class in cloudpage.model">SharePermission</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/SecureSendMode.html#VIEW_AND_UPLOAD" class="member-name-link">VIEW_AND_UPLOAD</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/SecureSendMode.html" title="enum class in cloudpage.model">SecureSendMode</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="cloudpage/model/SecureSendMode.html#VIEW_ONLY" class="member-name-link">VIEW_ONLY</a> - Enum constant in enum class cloudpage.model.<a href="cloudpage/model/SecureSendMode.html" title="enum class in cloudpage.model">SecureSendMode</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="cloudpage/controller/FileController.html#viewFile(java.lang.String,org.springframework.http.HttpHeaders)" class="member-name-link">viewFile(String, HttpHeaders)</a> - Method in class cloudpage.controller.<a href="cloudpage/controller/FileController.html" title="class in cloudpage.controller">FileController</a></dt>
 <dd>&nbsp;</dd>
@@ -1553,6 +1770,8 @@ the order they are declared.</div>
 <dd>
 <div class="block">Streams a folder's contents as ZIP entries without following symbolic links.</div>
 </dd>
+<dt><a href="cloudpage/model/GuestPermission.html#writes()" class="member-name-link">writes()</a> - Method in enum class cloudpage.model.<a href="cloudpage/model/GuestPermission.html" title="enum class in cloudpage.model">GuestPermission</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <a href="#I:A">A</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:J">J</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:N">N</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:Q">Q</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a><span class="vertical-separator">|</span><a href="serialized-form.html">Serialized&nbsp;Form</a></main>
 <footer role="contentinfo">
