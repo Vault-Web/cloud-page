@@ -118,7 +118,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
     if ("POST".equals(method) && "/api/secure-sends".equals(path)) {
       return RateLimitCategory.SECURE_SEND_CREATE;
     }
-    if ("GET".equals(method) && path.startsWith("/api/public/secure-sends/")) {
+    if (("POST".equals(method) && path.matches("/api/public/secure-sends/[^/]+/upload"))
+        || ("PUT".equals(method) && path.matches("/api/public/secure-sends/[^/]+/file"))) {
+      return RateLimitCategory.UPLOAD;
+    }
+    if (path.startsWith("/api/public/secure-sends/") && !"OPTIONS".equals(method)) {
       return RateLimitCategory.SECURE_SEND_ACCESS;
     }
     return null;

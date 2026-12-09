@@ -232,7 +232,7 @@ class SecureSendControllerTest {
   void previewServesTheFileInlineInsteadOfAsAnAttachment() throws Exception {
     Path file = Files.writeString(tempDir.resolve("photo.jpg"), "jpeg-bytes");
     FileResource fileResource = new FileResource(new UrlResource(file.toUri()), "\"6-123\"", 123L);
-    when(secureSendService.resolve("token", null, "images/photo.jpg"))
+    when(secureSendService.preview("token", null, "images/photo.jpg"))
         .thenReturn(new SecureSendResource(file, fileResource));
 
     mockMvc
@@ -246,7 +246,7 @@ class SecureSendControllerTest {
   void publicPreviewOffersUnsupportedTypesAsAttachments() throws Exception {
     Path file = Files.writeString(tempDir.resolve("notes.html"), "<p>Notes</p>");
     FileResource fileResource = new FileResource(new UrlResource(file.toUri()), "\"6-123\"", 123L);
-    when(secureSendService.resolve("token", null, ""))
+    when(secureSendService.preview("token", null, ""))
         .thenReturn(new SecureSendResource(file, fileResource));
 
     mockMvc

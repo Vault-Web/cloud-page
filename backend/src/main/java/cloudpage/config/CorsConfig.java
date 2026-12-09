@@ -1,7 +1,9 @@
 package cloudpage.config;
 
 import cloudpage.exceptions.StorageQuotaExceededException;
+import java.net.URI;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
@@ -27,7 +29,7 @@ public class CorsConfig {
    *     allowed origins, methods, headers, and credentials.
    */
   @Bean
-  public CorsFilter corsFilter() {
+  public CorsFilter corsFilter(@Value("${cloudpage.share.public-base-url:}") String publicBaseUrl) {
     CorsConfiguration config = new CorsConfiguration();
     config.setAllowedOriginPatterns(
         List.of(
@@ -57,6 +59,20 @@ public class CorsConfig {
     config.setAllowCredentials(true);
 
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+    CorsConfiguration guest = new CorsConfiguration(config);
+    if (!publicBaseUrl.isBlank()) {
+      URI uri = URI.create(publicBaseUrl.trim());
+      if (uri.getHost() == null
+          || uri.getRawUserInfo() != null
+          || !("http".equalsIgnoreCase(uri.getScheme())
+              || "https".equalsIgnoreCase(uri.getScheme()))) {
+        throw new IllegalArgumentException("Invalid public share URL");
+      }
+      guest.addAllowedOrigin(uri.getScheme() + "://" + uri.getRawAuthority());
+    }
+    guest.setAllowCredentials(false);
+    guest.setExposedHeaders(List.of(StorageQuotaExceededException.HEADER_NAME, "ETag"));
+    source.registerCorsConfiguration("/api/public/secure-sends/**", guest);
     source.registerCorsConfiguration("/**", config);
 
     return new CorsFilter(source);

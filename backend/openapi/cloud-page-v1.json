@@ -118,10 +118,24 @@
             "minLength" : 1,
             "type" : "string"
           },
+          "mode" : {
+            "enum" : [ "READ_ONLY", "VIEW_ONLY", "CONTRIBUTE", "VIEW_AND_UPLOAD", "UPLOAD_ONLY" ],
+            "type" : "string"
+          },
           "password" : {
             "maxLength" : 256,
             "minLength" : 0,
             "type" : "string"
+          },
+          "permissions" : {
+            "items" : {
+              "enum" : [ "VIEW", "DOWNLOAD", "UPLOAD", "CREATE_FOLDER", "RENAME", "REPLACE", "DELETE" ],
+              "type" : "string"
+            },
+            "maxItems" : 7,
+            "minItems" : 0,
+            "type" : "array",
+            "uniqueItems" : true
           }
         },
         "required" : [ "filePath" ],
@@ -258,6 +272,22 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "GuestPermissionsRequest" : {
+        "properties" : {
+          "permissions" : {
+            "items" : {
+              "enum" : [ "VIEW", "DOWNLOAD", "UPLOAD", "CREATE_FOLDER", "RENAME", "REPLACE", "DELETE" ],
+              "type" : "string"
+            },
+            "maxItems" : 7,
+            "minItems" : 0,
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "permissions" ],
         "type" : "object"
       },
       "HttpHeaders" : {
@@ -622,8 +652,19 @@
           "fileName" : {
             "type" : "string"
           },
+          "mode" : {
+            "enum" : [ "READ_ONLY", "VIEW_ONLY", "CONTRIBUTE", "VIEW_AND_UPLOAD", "UPLOAD_ONLY" ],
+            "type" : "string"
+          },
           "passwordProtected" : {
             "type" : "boolean"
+          },
+          "permissions" : {
+            "items" : {
+              "enum" : [ "VIEW", "DOWNLOAD", "UPLOAD", "CREATE_FOLDER", "RENAME", "REPLACE", "DELETE" ],
+              "type" : "string"
+            },
+            "type" : "array"
           },
           "resourceType" : {
             "enum" : [ "FILE", "FOLDER" ],
@@ -796,8 +837,19 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "mode" : {
+            "enum" : [ "READ_ONLY", "VIEW_ONLY", "CONTRIBUTE", "VIEW_AND_UPLOAD", "UPLOAD_ONLY" ],
+            "type" : "string"
+          },
           "passwordProtected" : {
             "type" : "boolean"
+          },
+          "permissions" : {
+            "items" : {
+              "enum" : [ "VIEW", "DOWNLOAD", "UPLOAD", "CREATE_FOLDER", "RENAME", "REPLACE", "DELETE" ],
+              "type" : "string"
+            },
+            "type" : "array"
           },
           "requiresNewLink" : {
             "type" : "boolean"
@@ -810,6 +862,22 @@
             "type" : "boolean"
           },
           "url" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SecureSendEventDto" : {
+        "properties" : {
+          "action" : {
+            "enum" : [ "OPENED", "DOWNLOADED", "UPLOADED", "FOLDER_CREATED", "RENAMED", "REPLACED", "DELETED" ],
+            "type" : "string"
+          },
+          "fileName" : {
+            "type" : "string"
+          },
+          "occurredAt" : {
+            "format" : "date-time",
             "type" : "string"
           }
         },
@@ -1910,6 +1978,178 @@
         "tags" : [ "secure-send-controller" ]
       }
     },
+    "/api/public/secure-sends/{token}/entry" : {
+      "delete" : {
+        "operationId" : "trashGuestEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-Secure-Send-Password",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "secure-send-controller" ]
+      },
+      "patch" : {
+        "operationId" : "renameGuestEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "name",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-Secure-Send-Password",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "secure-send-controller" ]
+      }
+    },
+    "/api/public/secure-sends/{token}/file" : {
+      "put" : {
+        "operationId" : "replaceGuestFile",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-Secure-Send-Password",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "secure-send-controller" ]
+      }
+    },
+    "/api/public/secure-sends/{token}/folder" : {
+      "post" : {
+        "operationId" : "createGuestFolder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "path",
+          "required" : false,
+          "schema" : {
+            "default" : "",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "name",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-Secure-Send-Password",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "secure-send-controller" ]
+      }
+    },
     "/api/public/secure-sends/{token}/meta" : {
       "get" : {
         "operationId" : "describe",
@@ -1930,6 +2170,118 @@
                 }
               }
             },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "secure-send-controller" ]
+      }
+    },
+    "/api/public/secure-sends/{token}/open" : {
+      "post" : {
+        "operationId" : "open",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-Secure-Send-Password",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "secure-send-controller" ]
+      }
+    },
+    "/api/public/secure-sends/{token}/revision" : {
+      "get" : {
+        "operationId" : "guestRevision",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-Secure-Send-Password",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "secure-send-controller" ]
+      }
+    },
+    "/api/public/secure-sends/{token}/upload" : {
+      "post" : {
+        "operationId" : "upload_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "path",
+          "required" : false,
+          "schema" : {
+            "default" : "",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-Secure-Send-Password",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
             "description" : "OK"
           }
         },
@@ -2046,6 +2398,35 @@
         "tags" : [ "secure-send-controller" ]
       }
     },
+    "/api/secure-sends/{id}/activity" : {
+      "get" : {
+        "operationId" : "activity",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SecureSendEventDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "secure-send-controller" ]
+      }
+    },
     "/api/secure-sends/{id}/permanent" : {
       "delete" : {
         "operationId" : "delete",
@@ -2057,6 +2438,35 @@
             "type" : "string"
           }
         } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "secure-send-controller" ]
+      }
+    },
+    "/api/secure-sends/{id}/permissions" : {
+      "patch" : {
+        "operationId" : "updateGuestPermissions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GuestPermissionsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
         "responses" : {
           "200" : {
             "description" : "OK"

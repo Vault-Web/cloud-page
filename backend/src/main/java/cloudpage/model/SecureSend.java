@@ -8,6 +8,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -57,6 +59,29 @@ public class SecureSend {
   /** The link's resource type, treating the pre-folder-link default as a file. */
   public SharedResourceType resourceTypeOrFile() {
     return resourceType == null ? SharedResourceType.FILE : resourceType;
+  }
+
+  @Enumerated(EnumType.STRING)
+  private SecureSendMode mode;
+
+  private Integer permissionMask;
+
+  public List<GuestPermission> permissions() {
+    if (permissionMask != null) return GuestPermission.decode(permissionMask);
+    var permissions = new ArrayList<GuestPermission>();
+    var legacy = modeOrDefault();
+    if (legacy.view) permissions.add(GuestPermission.VIEW);
+    if (legacy.download) permissions.add(GuestPermission.DOWNLOAD);
+    if (legacy.upload) permissions.add(GuestPermission.UPLOAD);
+    return List.copyOf(permissions);
+  }
+
+  public boolean allows(GuestPermission permission) {
+    return permissions().contains(permission);
+  }
+
+  public SecureSendMode modeOrDefault() {
+    return mode == null ? SecureSendMode.READ_ONLY : mode;
   }
 
   private String passwordHash;
