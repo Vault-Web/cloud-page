@@ -23,6 +23,7 @@ import cloudpage.repository.SecureSendEventRepository;
 import cloudpage.repository.SecureSendRepository;
 import cloudpage.repository.UserRepository;
 import cloudpage.util.FileUtils;
+import cloudpage.util.StorageQuotaLock;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -91,6 +92,7 @@ public class SecureSendService {
   private final UserRepository userRepository;
   private final FolderService folderService;
   private final FileService fileService;
+  private final ResourceMoveService moveService;
   private final TrashService trashService;
   private final PasswordEncoder passwordEncoder;
   private final Clock clock;
@@ -113,6 +115,7 @@ public class SecureSendService {
       FileService fileService,
       PasswordEncoder passwordEncoder,
       SecureSendEventRepository eventRepository,
+      ResourceMoveService moveService,
       TrashService trashService) {
     this(
         secureSendRepository,
@@ -122,6 +125,7 @@ public class SecureSendService {
         passwordEncoder,
         Clock.systemUTC(),
         eventRepository,
+        moveService,
         trashService);
   }
 
@@ -133,11 +137,13 @@ public class SecureSendService {
       PasswordEncoder passwordEncoder,
       Clock clock,
       SecureSendEventRepository eventRepository,
+      ResourceMoveService moveService,
       TrashService trashService) {
     this.secureSendRepository = secureSendRepository;
     this.userRepository = userRepository;
     this.folderService = folderService;
     this.fileService = fileService;
+    this.moveService = moveService;
     this.passwordEncoder = passwordEncoder;
     this.clock = clock;
     this.eventRepository = eventRepository;
@@ -177,6 +183,20 @@ public class SecureSendService {
     }
 
     parseChildPath(relativeFilePath);
+    return StorageQuotaLock.withLockResult(
+        Path.of(owner.getRootFolderPath()),
+        () -> createLocked(owner, relativeFilePath, expiresAt, password, mode, permissions, now));
+  }
+
+  private CreatedSecureSend createLocked(
+      User owner,
+      String relativeFilePath,
+      Instant expiresAt,
+      String password,
+      SecureSendMode mode,
+      Collection<GuestPermission> permissions,
+      Instant now)
+      throws IOException {
     Path targetReal = FileUtils.resolveActivePath(owner.getRootFolderPath(), relativeFilePath);
     if (!Files.isReadable(targetReal)
         || !(Files.isRegularFile(targetReal) || Files.isDirectory(targetReal))) {
@@ -490,7 +510,7 @@ public class SecureSendService {
     recordMutation(send, Action.FOLDER_CREATED, name);
   }
 
-  @Transactional
+  @Transactional(rollbackFor = IOException.class)
   public void renameGuestEntry(String token, String password, String path, String name)
       throws IOException {
     SecureSend send = requireWrite(token, password, GuestPermission.RENAME);
@@ -498,11 +518,7 @@ public class SecureSendService {
     ResolvedSend resolved = resolveMutation(send, path, false);
     String source = relativePath(resolved, resolved.target());
     String destination = relativePath(resolved, resolved.target().resolveSibling(name));
-    if (Files.isDirectory(resolved.target())) {
-      folderService.moveFolder(resolved.ownerRoot().toString(), source, destination);
-    } else {
-      fileService.moveFile(resolved.ownerRoot().toString(), source, destination);
-    }
+    moveService.move(resolved.ownerRoot().toString(), send.getOwnerId(), source, destination);
     recordMutation(send, Action.RENAMED, name);
   }
 

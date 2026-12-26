@@ -29,6 +29,7 @@ import org.springframework.mock.web.MockMultipartFile;
 
 class StorageQuotaConcurrencyTest {
   @TempDir Path root;
+  private final ResourceMoveService moves = new ResourceMoveService(mock(), mock());
   private final FileService files = new FileService();
   private static final int UPLOAD_BYTES = 700 * 1024;
 
@@ -131,7 +132,7 @@ class StorageQuotaConcurrencyTest {
   @Test
   void fileMoveWaitsForQuotaWrite() throws Exception {
     Files.write(root.resolve("before.bin"), new byte[1]);
-    assertMutationWaits(() -> files.moveFile(root.toString(), "before.bin", "after.bin"));
+    assertMutationWaits(() -> moves.move(root.toString(), "owner", "before.bin", "after.bin"));
     assertTrue(Files.exists(root.resolve("after.bin")));
   }
 
@@ -139,7 +140,7 @@ class StorageQuotaConcurrencyTest {
   void folderMoveWaitsForQuotaWrite() throws Exception {
     Files.createDirectory(root.resolve("before"));
     Files.write(root.resolve("before/content.bin"), new byte[1]);
-    assertMutationWaits(() -> new FolderService().moveFolder(root.toString(), "before", "after"));
+    assertMutationWaits(() -> moves.move(root.toString(), "owner", "before", "after"));
     assertTrue(Files.exists(root.resolve("after/content.bin")));
   }
 
@@ -307,6 +308,7 @@ class StorageQuotaConcurrencyTest {
         users,
         new FolderService(),
         files,
+        mock(ResourceMoveService.class),
         new TrashService(mock(TrashEntryRepository.class), users));
   }
 }

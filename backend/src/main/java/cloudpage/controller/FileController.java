@@ -6,7 +6,7 @@ import cloudpage.dto.UploadResultDto;
 import cloudpage.exceptions.FileNotFoundException;
 import cloudpage.exceptions.StorageQuotaExceededException;
 import cloudpage.service.FileService;
-import cloudpage.service.FolderService;
+import cloudpage.service.ResourceMoveService;
 import cloudpage.service.TrashService;
 import cloudpage.service.UserService;
 import cloudpage.util.FileUtils;
@@ -39,7 +39,7 @@ public class FileController {
 
   private final FileService fileService;
   private final UserService userService;
-  private final FolderService folderService;
+  private final ResourceMoveService moveService;
   private final TrashService trashService;
 
   @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -91,7 +91,7 @@ public class FileController {
   public void renameOrMoveFile(@RequestParam String filePath, @RequestParam String newPath)
       throws IOException {
     var user = userService.getCurrentUser();
-    fileService.moveFile(user.getRootFolderPath(), filePath, newPath);
+    moveService.move(user.getRootFolderPath(), user.getId(), filePath, newPath);
   }
 
   @GetMapping("/download")

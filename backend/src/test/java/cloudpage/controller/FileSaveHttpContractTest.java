@@ -1,9 +1,12 @@
 package cloudpage.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import cloudpage.exceptions.GlobalExceptionHandler;
@@ -15,6 +18,7 @@ import cloudpage.repository.ResourceShareRepository;
 import cloudpage.repository.UserRepository;
 import cloudpage.service.FileService;
 import cloudpage.service.FolderService;
+import cloudpage.service.ResourceMoveService;
 import cloudpage.service.ResourceShareService;
 import cloudpage.service.TrashService;
 import cloudpage.service.UserService;
@@ -26,6 +30,7 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.http.HttpMethod;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
@@ -39,6 +44,7 @@ class FileSaveHttpContractTest {
   @TempDir Path root;
   private MockMvc mvc;
   private UserService users;
+  private ResourceMoveService moves;
   private ResourceShareRepository shares;
   private ResourceShare share;
   private User owner;
@@ -58,11 +64,12 @@ class FileSaveHttpContractTest {
     FileService files = new FileService();
     FolderService folders = new FolderService();
     TrashService trash = mock(TrashService.class);
+    moves = mock(ResourceMoveService.class);
     ResourceShareService shareService =
-        new ResourceShareService(shares, repository, folders, files, trash);
+        new ResourceShareService(shares, repository, folders, files, moves, trash);
     mvc =
         MockMvcBuilders.standaloneSetup(
-                new FileController(files, users, folders, trash),
+                new FileController(files, users, moves, trash),
                 new ResourceShareController(shareService, users, folders))
             .setControllerAdvice(new GlobalExceptionHandler())
             .build();
@@ -76,6 +83,28 @@ class FileSaveHttpContractTest {
     share.setCreatedAt(Instant.now());
     when(shares.findByIdAndRecipientIdAndRevokedAtIsNull("s1", "recipient"))
         .thenReturn(Optional.of(share));
+  }
+
+  @Test
+  void busyFileReturnsTheSameConflictToOwnerAndRecipient() throws Exception {
+    Files.writeString(root.resolve("docs/notes.txt"), "shared");
+    doThrow(new CannotAcquireLockException("Could not lock row in secure_sends"))
+        .when(moves)
+        .move(root.toString(), "owner", "docs/notes.txt", "docs/new.txt");
+    String message = "This item is currently in use. Please try again shortly.";
+
+    mvc.perform(
+            patch("/api/files/move")
+                .param("filePath", "docs/notes.txt")
+                .param("newPath", "docs/new.txt"))
+        .andExpect(status().isConflict())
+        .andExpect(content().string(message));
+
+    when(users.getCurrentUser()).thenReturn(recipient);
+    mvc.perform(
+            patch("/api/shares/s1/rename").param("path", "notes.txt").param("newName", "new.txt"))
+        .andExpect(status().isConflict())
+        .andExpect(content().string(message));
   }
 
   @Test

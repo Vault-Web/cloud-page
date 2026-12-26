@@ -2,11 +2,13 @@ package cloudpage.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -42,6 +44,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.core.io.UrlResource;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -157,6 +160,21 @@ class SecureSendControllerTest {
         .andExpect(status().isOk())
         .andExpect(header().string("ETag", "\"6-123\""))
         .andExpect(header().exists("Content-Disposition"));
+  }
+
+  @Test
+  void guestRenameOfBusyItemReturnsConflictWithoutLinkDetails() throws Exception {
+    doThrow(new PessimisticLockingFailureException("Another guest link is locked"))
+        .when(secureSendService)
+        .renameGuestEntry("token", null, "notes.txt", "new.txt");
+
+    mockMvc
+        .perform(
+            patch("/api/public/secure-sends/token/entry")
+                .param("path", "notes.txt")
+                .param("name", "new.txt"))
+        .andExpect(status().isConflict())
+        .andExpect(content().string("This item is currently in use. Please try again shortly."));
   }
 
   @Test

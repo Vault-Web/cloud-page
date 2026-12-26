@@ -5,6 +5,7 @@ import cloudpage.exceptions.FileAccessException;
 import cloudpage.exceptions.FileNotFoundException;
 import cloudpage.exceptions.InvalidPathException;
 import cloudpage.util.FileUtils;
+import cloudpage.util.StorageQuotaLock;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -285,17 +286,14 @@ public class FolderService {
       throws IOException {
     FileUtils.rejectTrashPath(Paths.get(relativeParentPath).resolve(name).normalize());
     Path parent = Paths.get(rootPath, relativeParentPath).normalize();
-    FileUtils.validatePath(rootPath, parent);
     Path newFolder = parent.resolve(name).normalize();
-    FileUtils.validatePath(rootPath, newFolder);
-    return Files.createDirectory(newFolder);
-  }
-
-  public void moveFolder(String rootPath, String relativeSourcePath, String relativeDestinationPath)
-      throws IOException {
-    FileUtils.rejectTrashPath(Paths.get(relativeSourcePath).normalize());
-    FileUtils.rejectTrashPath(Paths.get(relativeDestinationPath).normalize());
-    FileUtils.move(rootPath, relativeSourcePath, relativeDestinationPath);
+    return StorageQuotaLock.withLockResult(
+        Paths.get(rootPath),
+        () -> {
+          FileUtils.validatePath(rootPath, parent);
+          FileUtils.validatePath(rootPath, newFolder);
+          return Files.createDirectory(newFolder);
+        });
   }
 
   public PageResponseDto<FolderContentItemDto> getFolderContentPage(

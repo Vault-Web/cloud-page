@@ -1,6 +1,7 @@
 package cloudpage.service;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 import cloudpage.dto.FileResource;
 import cloudpage.dto.UploadResultDto;
@@ -22,6 +23,7 @@ import org.springframework.mock.web.MockMultipartFile;
 
 class FileServiceTest {
 
+  private final ResourceMoveService moves = new ResourceMoveService(mock(), mock());
   private FileService fileService;
 
   @TempDir Path tempDir;
@@ -467,7 +469,7 @@ class FileServiceTest {
 
     assertThrows(
         ResourceAlreadyExistsException.class,
-        () -> fileService.moveFile(tempDir.toString(), "source.txt", "target.txt"));
+        () -> moves.move(tempDir.toString(), "owner", "source.txt", "target.txt"));
 
     assertEquals("source bytes", Files.readString(source));
     assertEquals("destination bytes", Files.readString(target));
@@ -477,7 +479,7 @@ class FileServiceTest {
   void renameOrMoveFile_renameInSameFolder() throws IOException {
     Files.writeString(tempDir.resolve("old.txt"), "data");
 
-    fileService.moveFile(tempDir.toString(), "old.txt", "new.txt");
+    moves.move(tempDir.toString(), "owner", "old.txt", "new.txt");
 
     assertFalse(Files.exists(tempDir.resolve("old.txt")));
     assertTrue(Files.exists(tempDir.resolve("new.txt")));
@@ -489,7 +491,7 @@ class FileServiceTest {
     Files.writeString(tempDir.resolve("moveme.txt"), "data");
     Files.createDirectory(tempDir.resolve("subfolder"));
 
-    fileService.moveFile(tempDir.toString(), "moveme.txt", "subfolder/moveme.txt");
+    moves.move(tempDir.toString(), "owner", "moveme.txt", "subfolder/moveme.txt");
 
     assertFalse(Files.exists(tempDir.resolve("moveme.txt")));
     assertTrue(Files.exists(tempDir.resolve("subfolder/moveme.txt")));
@@ -501,7 +503,7 @@ class FileServiceTest {
 
     assertThrows(
         InvalidPathException.class,
-        () -> fileService.moveFile(tempDir.toString(), "safe.txt", "../../evil.txt"));
+        () -> moves.move(tempDir.toString(), "owner", "safe.txt", "../../evil.txt"));
   }
 
   @Test
@@ -510,7 +512,7 @@ class FileServiceTest {
 
     assertThrows(
         InvalidPathException.class,
-        () -> fileService.moveFile(tempDir.toString(), "safe.txt", ".trash/safe.txt"));
+        () -> moves.move(tempDir.toString(), "owner", "safe.txt", ".trash/safe.txt"));
 
     assertTrue(Files.exists(source));
     assertFalse(Files.exists(tempDir.resolve(".trash/safe.txt")));
@@ -523,7 +525,7 @@ class FileServiceTest {
 
     assertThrows(
         InvalidPathException.class,
-        () -> fileService.moveFile(tempDir.toString(), ".trash/trashed-file", "restored.txt"));
+        () -> moves.move(tempDir.toString(), "owner", ".trash/trashed-file", "restored.txt"));
 
     assertTrue(Files.exists(source));
     assertFalse(Files.exists(tempDir.resolve("restored.txt")));

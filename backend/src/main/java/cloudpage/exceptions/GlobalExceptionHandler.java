@@ -1,5 +1,6 @@
 package cloudpage.exceptions;
 
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -77,5 +78,11 @@ public class GlobalExceptionHandler {
   public ResponseEntity<String> handleResourceAlreadyExistsException(
       ResourceAlreadyExistsException ex) {
     return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+  }
+
+  @ExceptionHandler(PessimisticLockingFailureException.class)
+  public ResponseEntity<String> handlePessimisticLockingFailure() {
+    return new ResponseEntity<>(
+        "This item is currently in use. Please try again shortly.", HttpStatus.CONFLICT);
   }
 }

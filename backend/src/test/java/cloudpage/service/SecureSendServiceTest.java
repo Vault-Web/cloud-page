@@ -68,6 +68,7 @@ class SecureSendServiceTest {
             new BCryptPasswordEncoder(),
             Clock.fixed(NOW, ZoneOffset.UTC),
             eventRepository,
+            mock(ResourceMoveService.class),
             trashService);
     owner = new User();
     owner.setId("owner-1");

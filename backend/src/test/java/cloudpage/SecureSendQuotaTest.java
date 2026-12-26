@@ -9,6 +9,7 @@ import cloudpage.repository.SecureSendRepository;
 import cloudpage.repository.UserRepository;
 import cloudpage.service.FileService;
 import cloudpage.service.FolderService;
+import cloudpage.service.ResourceMoveService;
 import cloudpage.service.SecureSendService;
 import cloudpage.service.TrashService;
 import java.io.IOException;
@@ -45,6 +46,7 @@ class SecureSendQuotaTest {
   @EnableAutoConfiguration
   @Import({
     SecureSendService.class,
+    ResourceMoveService.class,
     FileService.class,
     FolderService.class,
     TrashService.class,
