@@ -227,6 +227,10 @@ Links created before the resource binding was introduced are unavailable because
 entries cannot be verified. The management API marks them with `requiresNewLink` so owners can
 recreate the links they still need.
 
+`cloudpage.secure-send.max-upload-size` (default `1GB`) limits cumulative guest uploads per link
+in addition to the owner's quota. New files count in full and replacements count only positive
+growth. Shrinking, deleting or renaming files never restores the allowance.
+
 Secure Send expiry, cleanup, and rate limits are configurable with
 `cloudpage.secure-send.*` and `cloudpage.rate-limit.per-client.secure-send-*` properties. Expiry
 blocks access immediately, but the database record remains for the configured retention period

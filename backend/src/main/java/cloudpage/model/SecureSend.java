@@ -66,6 +66,8 @@ public class SecureSend {
 
   private Integer permissionMask;
 
+  private Long guestUploadedBytes;
+
   public List<GuestPermission> permissions() {
     if (permissionMask != null) return GuestPermission.decode(permissionMask);
     var permissions = new ArrayList<GuestPermission>();

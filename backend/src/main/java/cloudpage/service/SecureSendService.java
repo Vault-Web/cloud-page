@@ -11,6 +11,7 @@ import cloudpage.exceptions.InvalidSecureSendPasswordException;
 import cloudpage.exceptions.ResourceNotFoundException;
 import cloudpage.exceptions.SecureSendUnavailableException;
 import cloudpage.exceptions.ShareAccessDeniedException;
+import cloudpage.exceptions.StorageQuotaExceededException;
 import cloudpage.model.GuestPermission;
 import cloudpage.model.SecureSend;
 import cloudpage.model.SecureSendEvent;
@@ -51,6 +52,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.util.unit.DataSize;
 import org.springframework.web.multipart.MultipartFile;
 
 /** Creates, lists, revokes, reactivates, and resolves external links to files and folders. */
@@ -99,6 +101,9 @@ public class SecureSendService {
 
   @Value("${cloudpage.secure-send.retention:30d}")
   private Duration retention;
+
+  @Value("${cloudpage.secure-send.max-upload-size:1GB}")
+  private DataSize maxUploadSize = DataSize.ofGigabytes(1);
 
   @Autowired
   public SecureSendService(
@@ -461,11 +466,15 @@ public class SecureSendService {
     }
     ResolvedSend resolved = resolveMutation(send, folderPath, true);
     requirePermission(Files.isDirectory(resolved.target()));
-    fileService.uploadFileWithoutDuplicateHints(
-        resolved.ownerRoot().toString(),
-        relativePath(resolved, resolved.target()),
-        file,
-        resolved.ownerQuotaMb());
+    writeWithinGuestQuota(
+        send,
+        file.getSize(),
+        () ->
+            fileService.uploadFileWithoutDuplicateHints(
+                resolved.ownerRoot().toString(),
+                relativePath(resolved, resolved.target()),
+                file,
+                resolved.ownerQuotaMb()));
     recordMutation(send, Action.UPLOADED, name);
   }
 
@@ -539,16 +548,36 @@ public class SecureSendService {
           requirePermission(
               current.target().equals(resolved.target()) && Files.isRegularFile(current.target()));
           fileService.checkIfMatch(current.target(), revision);
-          fileService.validateReplacementWithinQuota(
-              current.ownerRoot().toString(),
-              Files.size(current.target()),
-              file.getSize(),
-              current.ownerQuotaMb());
-          try (var input = file.getInputStream()) {
-            FileUtils.replaceAtomically(current.target(), input);
-          }
+          long existingSize = Files.size(current.target());
+          writeWithinGuestQuota(
+              send,
+              Math.max(0, file.getSize() - existingSize),
+              () -> {
+                fileService.validateReplacementWithinQuota(
+                    current.ownerRoot().toString(),
+                    existingSize,
+                    file.getSize(),
+                    current.ownerQuotaMb());
+                try (var input = file.getInputStream()) {
+                  FileUtils.replaceAtomically(current.target(), input);
+                }
+              });
         });
     recordMutation(send, Action.REPLACED, resolved.target().getFileName().toString());
+  }
+
+  private void writeWithinGuestQuota(SecureSend send, long addedBytes, FileService.EditAction write)
+      throws IOException {
+    long used = send.getGuestUploadedBytes() == null ? 0 : send.getGuestUploadedBytes();
+    if (addedBytes > 0 && addedBytes > maxUploadSize.toBytes() - used) {
+      throw new StorageQuotaExceededException("This file exceeds the upload limit for this link");
+    }
+    try {
+      write.run();
+    } catch (StorageQuotaExceededException ex) {
+      throw new StorageQuotaExceededException("There is not enough space to save this file");
+    }
+    send.setGuestUploadedBytes(used + addedBytes);
   }
 
   private SecureSend requireWrite(String token, String password, GuestPermission permission) {
