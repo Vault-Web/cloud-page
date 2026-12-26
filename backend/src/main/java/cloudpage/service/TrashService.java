@@ -27,6 +27,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Implements a per-user trash (soft delete). Deleting a file or folder moves it into a hidden
@@ -93,6 +95,7 @@ public class TrashService {
     entry.setSizeBytes(size);
     try {
       trashEntryRepository.save(entry);
+      restoreOnRollback(root, id, entry.getOriginalPath());
     } catch (RuntimeException e) {
       moveBack(target, source, e);
       throw e;
@@ -256,6 +259,41 @@ public class TrashService {
     SizeVisitor visitor = new SizeVisitor();
     Files.walkFileTree(folder, visitor);
     return visitor.size;
+  }
+
+  private static void restoreOnRollback(Path root, String id, String originalPath) {
+    if (!TransactionSynchronizationManager.isActualTransactionActive()
+        || !TransactionSynchronizationManager.isSynchronizationActive()) {
+      return;
+    }
+    TransactionSynchronizationManager.registerSynchronization(
+        new TransactionSynchronization() {
+          private boolean commitPhaseStarted;
+
+          @Override
+          public void beforeCommit(boolean readOnly) {
+            commitPhaseStarted = true;
+          }
+
+          @Override
+          public void afterCompletion(int status) {
+            // Spring also reports STATUS_UNKNOWN when rollback fails before any commit attempt.
+            if (status == STATUS_UNKNOWN && commitPhaseStarted) {
+              log.warn(
+                  "Unknown transaction outcome for trash entry {} ({}), leaving it in trash",
+                  id,
+                  originalPath);
+            } else if (status == STATUS_ROLLED_BACK || status == STATUS_UNKNOWN) {
+              try {
+                StorageQuotaLock.withLock(
+                    root, () -> Files.move(trashPath(root, id), activeItem(root, originalPath)));
+              } catch (IOException | RuntimeException e) {
+                log.error(
+                    "Failed to restore trash entry {} to {} after rollback", id, originalPath, e);
+              }
+            }
+          }
+        });
   }
 
   private static void moveBack(Path source, Path target, RuntimeException originalFailure) {
