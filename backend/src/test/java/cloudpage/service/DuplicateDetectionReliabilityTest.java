@@ -163,6 +163,7 @@ class DuplicateDetectionReliabilityTest {
             users,
             new FolderService(),
             new FileService(detector),
+            mock(ResourceMoveService.class),
             mock(TrashService.class));
 
     service.uploadToShare("share", recipient, "", file("saved"));

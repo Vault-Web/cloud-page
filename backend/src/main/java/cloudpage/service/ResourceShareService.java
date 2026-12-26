@@ -14,6 +14,7 @@ import cloudpage.model.User;
 import cloudpage.repository.ResourceShareRepository;
 import cloudpage.repository.UserRepository;
 import cloudpage.util.FileUtils;
+import cloudpage.util.StorageQuotaLock;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -41,6 +42,7 @@ public class ResourceShareService {
   private final UserRepository userRepository;
   private final FolderService folderService;
   private final FileService fileService;
+  private final ResourceMoveService moveService;
   private final TrashService trashService;
   private final Clock clock;
 
@@ -50,12 +52,14 @@ public class ResourceShareService {
       UserRepository userRepository,
       FolderService folderService,
       FileService fileService,
+      ResourceMoveService moveService,
       TrashService trashService) {
     this(
         shareRepository,
         userRepository,
         folderService,
         fileService,
+        moveService,
         trashService,
         Clock.systemUTC());
   }
@@ -65,12 +69,14 @@ public class ResourceShareService {
       UserRepository userRepository,
       FolderService folderService,
       FileService fileService,
+      ResourceMoveService moveService,
       TrashService trashService,
       Clock clock) {
     this.shareRepository = shareRepository;
     this.userRepository = userRepository;
     this.folderService = folderService;
     this.fileService = fileService;
+    this.moveService = moveService;
     this.trashService = trashService;
     this.clock = clock;
   }
@@ -93,6 +99,13 @@ public class ResourceShareService {
     }
 
     Path rootReal = Paths.get(owner.getRootFolderPath()).toRealPath().normalize();
+    return StorageQuotaLock.withLockResult(
+        rootReal, () -> createLocked(owner, recipient, rootReal, path, permissions));
+  }
+
+  private ResourceShareDto createLocked(
+      User owner, User recipient, Path rootReal, String path, Set<SharePermission> permissions)
+      throws IOException {
     Path requested = parseRelativePath(path, "resource path");
     FileUtils.rejectTrashPath(requested);
     Path targetReal = FileUtils.resolveActivePath(rootReal.toString(), requested.toString());
@@ -326,11 +339,7 @@ public class ResourceShareService {
     String relSource = resolved.ownerRoot().relativize(resolved.target()).toString();
     String relTarget =
         resolved.ownerRoot().relativize(parent.resolve(newName).normalize()).toString();
-    if (Files.isDirectory(resolved.target())) {
-      folderService.moveFolder(resolved.ownerRoot().toString(), relSource, relTarget);
-    } else {
-      fileService.moveFile(resolved.ownerRoot().toString(), relSource, relTarget);
-    }
+    moveService.move(resolved.ownerRoot().toString(), resolved.ownerId(), relSource, relTarget);
   }
 
   public List<FolderContentItemDto> listFolder(String shareId, User recipient, String childPath)

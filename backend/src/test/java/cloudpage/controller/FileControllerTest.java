@@ -18,7 +18,7 @@ import cloudpage.ratelimit.RateLimitFilter;
 import cloudpage.security.JwtAuthFilter;
 import cloudpage.security.JwtUtil;
 import cloudpage.service.FileService;
-import cloudpage.service.FolderService;
+import cloudpage.service.ResourceMoveService;
 import cloudpage.service.TrashService;
 import cloudpage.service.UserService;
 import java.nio.file.Files;
@@ -44,7 +44,7 @@ class FileControllerTest {
 
   @MockitoBean private FileService fileService;
   @MockitoBean private UserService userService;
-  @MockitoBean private FolderService folderService;
+  @MockitoBean private ResourceMoveService moveService;
   @MockitoBean private TrashService trashService;
   @MockitoBean private JwtAuthFilter jwtAuthFilter;
   @MockitoBean private JwtUtil jwtUtil;
@@ -175,7 +175,7 @@ class FileControllerTest {
   void renameOrMoveFile_occupiedDestination_returns409WithoutChangingFiles() throws Exception {
     Path source = Files.writeString(tempDir.resolve("source.txt"), "source bytes");
     Path target = Files.writeString(tempDir.resolve("target.txt"), "destination bytes");
-    doCallRealMethod().when(fileService).moveFile(anyString(), anyString(), anyString());
+    doCallRealMethod().when(moveService).move(anyString(), anyString(), anyString(), anyString());
 
     mockMvc
         .perform(
@@ -194,7 +194,7 @@ class FileControllerTest {
             patch("/api/files/move").param("filePath", "old.txt").param("newPath", "renamed.txt"))
         .andExpect(status().isOk());
 
-    verify(fileService).moveFile(tempDir.toString(), "old.txt", "renamed.txt");
+    verify(moveService).move(tempDir.toString(), "user-1", "old.txt", "renamed.txt");
   }
 
   // ── GET /api/files/download ──────────────────────────────────────────────

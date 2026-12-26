@@ -7,6 +7,7 @@ import cloudpage.dto.SearchFilter;
 import cloudpage.dto.SearchResult;
 import cloudpage.dto.StorageQuotaDto;
 import cloudpage.service.FolderService;
+import cloudpage.service.ResourceMoveService;
 import cloudpage.service.TrashService;
 import cloudpage.service.UserService;
 import cloudpage.util.FileUtils;
@@ -37,6 +38,7 @@ public class FolderController {
   private static final int MAX_SEARCH_RESULTS = 100;
   private final FolderService folderService;
   private final UserService userService;
+  private final ResourceMoveService moveService;
   private final TrashService trashService;
 
   @GetMapping
@@ -196,7 +198,7 @@ public class FolderController {
       @RequestParam(required = false, defaultValue = "false") boolean includeChildCounts)
       throws IOException {
     var user = userService.getCurrentUser();
-    folderService.moveFolder(user.getRootFolderPath(), folderPath, newPath);
+    moveService.move(user.getRootFolderPath(), user.getId(), folderPath, newPath);
     return folderService.getFolderTree(user.getRootFolderPath(), includeChildCounts);
   }
 

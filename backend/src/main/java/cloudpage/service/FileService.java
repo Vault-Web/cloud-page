@@ -32,9 +32,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * Service for file-level operations within a user's storage area: uploading, deleting, renaming or
- * moving, reading content, and loading files as downloadable resources. All paths are confined to
- * the user's root directory, which acts as a security boundary against path traversal.
+ * Service for uploading, reading and downloading files within a user's storage area. Paths are
+ * confined to the user's root directory, which acts as a security boundary against path traversal.
  */
 @Service
 public class FileService {
@@ -180,11 +179,6 @@ public class FileService {
       throws IOException {
     FileUtils.rejectTrashPath(Paths.get(relativeFolderPath).normalize());
     Path folder = Paths.get(rootPath, relativeFolderPath).normalize();
-    FileUtils.validatePath(rootPath, folder);
-
-    if (!Files.exists(folder)) {
-      Files.createDirectories(folder);
-    }
 
     String originalFilename = file.getOriginalFilename();
     if (originalFilename == null || originalFilename.isBlank()) {
@@ -200,13 +194,18 @@ public class FileService {
     FileUtils.rejectTrashPath(fileName);
 
     Path target = folder.resolve(fileName).normalize();
-    FileUtils.validatePath(rootPath, target);
 
     var digest = includeDuplicateHints ? ChecksumUtils.newDigest(CHECKSUM_ALGORITHM) : null;
     withStorageWriteLock(
         Paths.get(rootPath),
         target,
         () -> {
+          FileUtils.validatePath(rootPath, folder);
+          if (!Files.exists(folder)) {
+            Files.createDirectories(folder);
+          }
+          FileUtils.validatePath(rootPath, target);
+
           boolean exists = Files.exists(target, LinkOption.NOFOLLOW_LINKS);
           if (exists && (expectedETag == null || expectedETag.isBlank())) {
             throw new ResourceAlreadyExistsException(
@@ -244,13 +243,6 @@ public class FileService {
       duplicates = List.of();
     }
     return new UploadResultDto(!duplicates.isEmpty(), duplicates);
-  }
-
-  public void moveFile(String rootPath, String relativeSourcePath, String relativeDestinationPath)
-      throws IOException {
-    FileUtils.rejectTrashPath(Paths.get(relativeSourcePath).normalize());
-    FileUtils.rejectTrashPath(Paths.get(relativeDestinationPath).normalize());
-    FileUtils.move(rootPath, relativeSourcePath, relativeDestinationPath);
   }
 
   public String readFileContent(String rootPath, String relativeFilePath) throws IOException {

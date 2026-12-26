@@ -18,6 +18,7 @@ import cloudpage.ratelimit.RateLimitFilter;
 import cloudpage.security.JwtAuthFilter;
 import cloudpage.security.JwtUtil;
 import cloudpage.service.FolderService;
+import cloudpage.service.ResourceMoveService;
 import cloudpage.service.TrashService;
 import cloudpage.service.UserService;
 import java.nio.file.Files;
@@ -45,6 +46,7 @@ class FolderControllerTest {
   @Autowired private MockMvc mockMvc;
 
   @MockitoBean private FolderService folderService;
+  @MockitoBean private ResourceMoveService moveService;
   @MockitoBean private UserService userService;
   @MockitoBean private TrashService trashService;
   @MockitoBean private JwtAuthFilter jwtAuthFilter;
@@ -253,7 +255,7 @@ class FolderControllerTest {
     Path target = Files.createDirectory(tempDir.resolve("target"));
     Files.writeString(source.resolve("data.txt"), "source bytes");
     Files.writeString(target.resolve("data.txt"), "destination bytes");
-    doCallRealMethod().when(folderService).moveFolder(anyString(), anyString(), anyString());
+    doCallRealMethod().when(moveService).move(anyString(), anyString(), anyString(), anyString());
 
     mockMvc
         .perform(patch("/api/folders").param("folderPath", "source").param("newPath", "target"))
@@ -276,7 +278,7 @@ class FolderControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.name").value("root"));
 
-    verify(folderService).moveFolder(tempDir.toString(), "oldName", "newName");
+    verify(moveService).move(tempDir.toString(), "user-1", "oldName", "newName");
     verify(folderService).getFolderTree(tempDir.toString(), false);
   }
 
@@ -293,15 +295,15 @@ class FolderControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.name").value("root"));
 
-    verify(folderService).moveFolder(tempDir.toString(), "oldName", "newName");
+    verify(moveService).move(tempDir.toString(), "user-1", "oldName", "newName");
     verify(folderService).getFolderTree(tempDir.toString(), true);
   }
 
   @Test
   void renameOrMoveFolder_pathTraversal_returns400() throws Exception {
     doThrow(new InvalidPathException("Forbidden"))
-        .when(folderService)
-        .moveFolder(eq(tempDir.toString()), eq("safe"), eq("../../evil"));
+        .when(moveService)
+        .move(eq(tempDir.toString()), eq("user-1"), eq("safe"), eq("../../evil"));
 
     mockMvc
         .perform(patch("/api/folders").param("folderPath", "safe").param("newPath", "../../evil"))

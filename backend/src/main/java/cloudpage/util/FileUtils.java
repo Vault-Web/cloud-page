@@ -16,9 +16,15 @@ import java.nio.file.attribute.PosixFileAttributeView;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.stream.Stream;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.Ordered;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /** Contains utility functions for handling and processing files */
+@Slf4j
 public final class FileUtils {
 
   /** Name of the per-user trash directory, relative to the user's root. */
@@ -91,26 +97,85 @@ public final class FileUtils {
   public static void move(
       String rootPath, String relativeSourcePath, String relativeDestinationPath)
       throws IOException {
+    move(rootPath, relativeSourcePath, relativeDestinationPath, (source, target) -> {});
+  }
+
+  public static void move(
+      String rootPath,
+      String relativeSourcePath,
+      String relativeDestinationPath,
+      BiConsumer<Path, Path> beforeMove)
+      throws IOException {
     Path source = Paths.get(rootPath, relativeSourcePath).normalize();
     Path target = Paths.get(rootPath, relativeDestinationPath).normalize();
-    StorageQuotaLock.withLock(
+    StorageQuotaLock.withMoveLock(
         Paths.get(rootPath),
         () -> {
           Path root = Paths.get(rootPath).toRealPath();
-          if (resolveActivePath(rootPath, relativeSourcePath).equals(root)) {
+          Path realSource = resolveActivePath(rootPath, relativeSourcePath);
+          if (realSource.equals(root)) {
             throw new InvalidPathException("Cannot move the storage root");
           }
+          rejectTrashPath(Paths.get(relativeDestinationPath).normalize());
           // A dangling link is still an occupied destination and must never be replaced.
           if (!source.equals(target) && Files.isSymbolicLink(target)) {
             throw new ResourceAlreadyExistsException(
                 "Destination already exists: " + relativeDestinationPath);
           }
-          resolveActivePath(rootPath, relativeDestinationPath);
+          Path realTarget = resolveActivePath(rootPath, relativeDestinationPath);
+          boolean moving = Files.notExists(target, LinkOption.NOFOLLOW_LINKS);
+          // Files.move moves a symlink itself, not the resource pinned by a grant.
+          if (moving && !Files.isSymbolicLink(source)) {
+            beforeMove.accept(root.relativize(realSource), root.relativize(realTarget));
+          }
           try {
             Files.move(source, target);
           } catch (FileAlreadyExistsException e) {
             throw new ResourceAlreadyExistsException(
                 "Destination already exists: " + relativeDestinationPath);
+          }
+          if (moving) {
+            restoreOnRollback(
+                root, target.toString(), source.toString(), () -> Files.move(target, source));
+          }
+        });
+  }
+
+  public static void restoreOnRollback(
+      Path root, String stored, String original, StorageQuotaLock.Write restore) {
+    if (!TransactionSynchronizationManager.isActualTransactionActive()
+        || !TransactionSynchronizationManager.isSynchronizationActive()) {
+      return;
+    }
+    // Undo chained moves in reverse order, before releasing the storage locks.
+    int order =
+        Ordered.LOWEST_PRECEDENCE - TransactionSynchronizationManager.getSynchronizations().size();
+    TransactionSynchronizationManager.registerSynchronization(
+        new TransactionSynchronization() {
+          private boolean commitPhaseStarted;
+
+          @Override
+          public int getOrder() {
+            return order;
+          }
+
+          @Override
+          public void beforeCommit(boolean readOnly) {
+            commitPhaseStarted = true;
+          }
+
+          @Override
+          public void afterCompletion(int status) {
+            // Spring also reports STATUS_UNKNOWN when rollback fails before any commit attempt.
+            if (status == STATUS_UNKNOWN && commitPhaseStarted) {
+              log.warn("Unknown transaction outcome for move from {} to {}", original, stored);
+            } else if (status == STATUS_ROLLED_BACK || status == STATUS_UNKNOWN) {
+              try {
+                StorageQuotaLock.withLock(root, restore);
+              } catch (IOException | RuntimeException e) {
+                log.error("Failed to restore {} to {} after rollback", stored, original, e);
+              }
+            }
           }
         });
   }

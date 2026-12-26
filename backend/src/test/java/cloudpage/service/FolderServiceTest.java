@@ -2,6 +2,7 @@ package cloudpage.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.mockito.Mockito.mock;
 
 import cloudpage.dto.FileDto;
 import cloudpage.dto.FolderContentItemDto;
@@ -29,6 +30,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class FolderServiceTest {
 
+  private final ResourceMoveService moves = new ResourceMoveService(mock(), mock());
   private FolderService folderService;
 
   @TempDir Path tempDir;
@@ -191,8 +193,7 @@ class FolderServiceTest {
   @Test
   void moveFolder_refusesStorageRoot() {
     assertThrows(
-        InvalidPathException.class,
-        () -> folderService.moveFolder(tempDir.toString(), ".", "new-root"));
+        InvalidPathException.class, () -> moves.move(tempDir.toString(), "owner", ".", "new-root"));
     assertTrue(Files.isDirectory(tempDir));
   }
 
@@ -204,7 +205,7 @@ class FolderServiceTest {
 
     assertThrows(
         InvalidPathException.class,
-        () -> folderService.moveFolder(tempDir.toString(), "source", "alias/source"));
+        () -> moves.move(tempDir.toString(), "owner", "source", "alias/source"));
 
     assertTrue(Files.exists(source));
     assertTrue(Files.notExists(trash.resolve("source")));
@@ -219,7 +220,7 @@ class FolderServiceTest {
 
     assertThrows(
         cloudpage.exceptions.ResourceAlreadyExistsException.class,
-        () -> folderService.moveFolder(tempDir.toString(), "source", "target"));
+        () -> moves.move(tempDir.toString(), "owner", "source", "target"));
 
     assertEquals("source bytes", Files.readString(source.resolve("data.txt")));
     assertEquals("destination bytes", Files.readString(target.resolve("data.txt")));
@@ -229,7 +230,7 @@ class FolderServiceTest {
   void renameOrMoveFolderFolder_rename_successfullyRenames() throws IOException {
     Files.createDirectory(tempDir.resolve("oldName"));
 
-    folderService.moveFolder(tempDir.toString(), "oldName", "newName");
+    moves.move(tempDir.toString(), "owner", "oldName", "newName");
 
     assertFalse(Files.exists(tempDir.resolve("oldName")));
     assertTrue(Files.isDirectory(tempDir.resolve("newName")));
@@ -240,7 +241,7 @@ class FolderServiceTest {
     Files.createDirectory(tempDir.resolve("source"));
     Files.createDirectory(tempDir.resolve("target"));
 
-    folderService.moveFolder(tempDir.toString(), "source", "target/source");
+    moves.move(tempDir.toString(), "owner", "source", "target/source");
 
     assertFalse(Files.exists(tempDir.resolve("source")));
     assertTrue(Files.isDirectory(tempDir.resolve("target/source")));
@@ -252,7 +253,7 @@ class FolderServiceTest {
 
     assertThrows(
         InvalidPathException.class,
-        () -> folderService.moveFolder(tempDir.toString(), "safe", "../../evil"));
+        () -> moves.move(tempDir.toString(), "owner", "safe", "../../evil"));
   }
 
   @Test
@@ -263,7 +264,7 @@ class FolderServiceTest {
 
     assertThrows(
         InvalidPathException.class,
-        () -> folderService.moveFolder(tempDir.toString(), "source", ".trash/source"));
+        () -> moves.move(tempDir.toString(), "owner", "source", ".trash/source"));
 
     assertTrue(Files.isDirectory(source));
     assertTrue(Files.exists(sourceFile));
@@ -278,7 +279,7 @@ class FolderServiceTest {
 
     assertThrows(
         InvalidPathException.class,
-        () -> folderService.moveFolder(tempDir.toString(), ".trash/source", "restored"));
+        () -> moves.move(tempDir.toString(), "owner", ".trash/source", "restored"));
 
     assertTrue(Files.isDirectory(source));
     assertTrue(Files.exists(sourceFile));
@@ -292,7 +293,7 @@ class FolderServiceTest {
 
     assertThrows(
         InvalidPathException.class,
-        () -> folderService.moveFolder(tempDir.toString(), "source", "source/.trash"));
+        () -> moves.move(tempDir.toString(), "owner", "source", "source/.trash"));
 
     assertTrue(Files.isDirectory(source));
     assertTrue(Files.exists(sourceFile));
