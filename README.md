@@ -2,74 +2,30 @@
 
 Cloud Page is the backend service for file and folder management in the Vault Web ecosystem. It provides APIs for browsing, creating, updating, deleting, searching, sharing, and downloading files securely.
 
-> **Note**
->
-> This repository contains only the backend service. The Cloud user interface is part of the `vault-web` repository under `frontend/src/app/pages/cloud`.
-
----
-
-## Features
-
-- File and folder management
-- Search with metadata filters
-- Inline file viewing
-- Folder archive downloads
-- Secure Send links
-- User to user sharing
-
-For detailed feature documentation, see [`backend/README.md`](backend/README.md).
-
----
+The [file browser and editor](https://github.com/Vault-Web/vault-web/tree/main/frontend/src/app/pages/cloud)
+live in the Vault Web portal. Vault Web handles sign-in. Cloud Page stores file
+metadata in its own PostgreSQL database and reads user files from disk.
 
 ## Quick Start
 
-1. Clone this repository.
-2. Start the required Vault Web services.
-3. Configure the required environment variables.
-4. Run the backend.
+- [Start the backend locally](backend/README.md#local-development) with the Vault Web development database.
+- [Run the tests](backend/README.md#running-tests) with Java 21 and the Maven wrapper.
+- [Deploy the stack](https://github.com/Vault-Web/deploy#1-deploy-stack) and [assign storage to each account](https://github.com/Vault-Web/deploy#8-cloud-page-user-root-folder-mapping).
 
-For detailed setup instructions, see [`backend/README.md`](backend/README.md#local-development).
+## Features
 
----
-
-## Dependencies
-
-Cloud Page works with the following components in the Vault Web ecosystem.
-
-### Vault Web
-
-Cloud Page uses Vault Web for authentication and shared infrastructure. The Cloud user interface is located in the `vault-web` repository under `frontend/src/app/pages/cloud`.
-
-### Deploy
-
-The deployment repository contains the production configuration and user root folder mapping used by Cloud Page.
-
-## ClamAV
-
-Cloud Page supports ClamAV for scanning uploaded files for viruses.
-
-Virus scanning is disabled by default, so the application can run locally without a ClamAV service.
-
-To enable scanning, set:
-
-```properties
-cloudpage.virus-scan.enabled=true
-```
-
-Then configure the ClamAV host and port in the application configuration.
-
-This allows developers to work on the project without installing ClamAV while still supporting virus scanning when it is available.
-
----
+| Task | Guide |
+| --- | --- |
+| Browse and retrieve files | [Search](backend/README.md#search), [inline viewing](backend/README.md#inline-file-viewing) and [folder downloads](backend/README.md#folder-archive-download) |
+| Upload and manage storage | [Duplicate-content hints](backend/README.md#duplicate-content-hints) and [storage quotas](backend/README.md#storage-quota-concurrency) |
+| Share files and folders | [Secure Send links](backend/README.md#secure-send) and [sharing between users](backend/README.md#user-to-user-sharing) |
+| Scan a folder on demand | [Optional ClamAV setup](backend/README.md#clamav) |
 
 ## Project Structure
 
-See [DIRECTORY.md](DIRECTORY.md) for an overview of the project structure.
-
----
+See the [source directory](DIRECTORY.md#backend) and the [versioned OpenAPI contract](backend/README.md#versioned-openapi-contract).
 
 ## Questions
 
-For questions or issues, please open an issue in this repository.
-
-For integration or usage questions related to Vault Web, refer to the Vault Web documentation.
+[Open an issue](https://github.com/Vault-Web/cloud-page/issues) for backend problems.
+For portal setup, see [Vault Web local development](https://github.com/Vault-Web/vault-web#local-development).

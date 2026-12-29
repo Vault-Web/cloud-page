@@ -1,46 +1,88 @@
 # Cloud Page Backend
 
-## Overview
+## Local Development
 
-Cloud Page is the backend service for file and folder management in the Vault Web ecosystem. It provides the APIs used to browse, create, update, delete, search, share, and download files securely.
+Use Java 21, Bash, OpenSSL and Docker Compose with `--wait` support.
+Follow [Start PostgreSQL in Vault Web](https://github.com/Vault-Web/vault-web#start-postgresql).
+The `db` service creates `cloud-db` on first initialization. pgAdmin and
+ClamAV are optional.
 
-This repository contains only the backend implementation. The Cloud user interface is available in the `vault-web` repository.
+Cloud Page reads its own [database configuration](src/main/resources/application.properties).
+The defaults connect to `localhost:5433/cloud-db`. If you change the development
+database settings, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`
+and `SPRING_DATASOURCE_PASSWORD` in the Cloud Page process as needed.
+Cloud Page does not load the portal's Compose environment file.
 
----
+### Running Standalone
 
-## Responsibilities
-
-The backend is responsible for:
-
-- Managing files and folders
-- Handling uploads and downloads
-- Searching files with metadata filters
-- Creating and managing Secure Send links
-- Supporting file and folder sharing
-- Enforcing authentication and access control
-- Connecting with the shared Vault Web database
-
----
-
-## Running Standalone
-
-Cloud Page can be run independently for local development.
-
-Before starting the application, make sure the required Vault Web services, including PostgreSQL, are already running.
-Set `JWT_SECRET` in the Cloud Page process environment to the same access-token signing key as
-the Vault Web backend. It must contain at least 32 UTF-8 bytes.
-
-Start the backend with:
+In a new terminal, start from the parent directory where you want to clone Cloud Page.
+For a standalone API check, generate a temporary development key.
 
 ```bash
-./mvnw spring-boot:run
+git clone https://github.com/Vault-Web/cloud-page.git
+cd cloud-page/backend
+export JWT_SECRET="$(openssl rand -hex 32)"
+SERVER_ADDRESS=127.0.0.1 ./mvnw spring-boot:run
 ```
 
-The application starts on port `8090` by default.
+Open [Swagger UI](https://localhost:8090/swagger-ui.html) or the
+[OpenAPI document](https://localhost:8090/v3/api-docs). The development
+server uses a self-signed HTTPS certificate. The direct API prefix is `/api`.
 
----
+### Connect to the portal
+
+1. Set the same development `JWT_SECRET` in both backend processes before
+   starting them. Skip the key generation line above if you already have
+   a shared development key. It must contain at least 32 UTF-8 bytes.
+   Use development keys only. The portal's one-off quick start generates
+   a new key on each run, so replace that assignment with the shared key.
+   Keep the refresh and media keys in [Vault Web](https://github.com/Vault-Web/vault-web/blob/main/backend/README.md#required-configuration).
+2. Sign in to Vault Web. Cloud Page looks up the token's username in the
+   `users` table in `cloud-db`. Portal registration alone does not create
+   that record.
+3. Give each Cloud user a dedicated, writable directory. For a local Java
+   process, `root_folder_path` is an absolute path on the development machine.
+   For a container, follow the [deployment mapping guide](https://github.com/Vault-Web/deploy#8-cloud-page-user-root-folder-mapping).
+
+### First local file listing
+
+Use this example only with a fresh local `cloud-db` and a test account
+named `cloudfixture` that you registered in your local portal. Start
+Cloud Page once to create its tables. From the `vault-web` repository root
+on the same machine, create an empty test directory and link it to the account.
+
+```bash
+CLOUD_ROOT="$(mktemp -d)" &&
+docker compose exec -T db sh -c '
+  exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d cloud-db -v folder="$1"
+' sh "$CLOUD_ROOT" <<'SQL'
+INSERT INTO users (id, username, root_folder_path)
+SELECT gen_random_uuid()::text, 'cloudfixture', :'folder'
+WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = 'cloudfixture')
+RETURNING username, root_folder_path;
+SQL
+```
+
+Expect one new row. If the username already exists, the statement leaves
+its mapping unchanged. The example uses a temporary folder for test files.
+Use a persistent directory for any files you need to keep.
+
+To check the mapping, request `GET /api/folders/content?page=0&size=10` with
+the portal access token. Expect HTTP 200 and a `content` array. If the
+request returns 404, check that the Cloud user record matches the portal
+username. For file access errors, verify that the directory still exists
+and that the Cloud Page process can read and write it.
 
 ## Running Tests
+
+Run commands in this guide from `cloud-page/backend` unless stated otherwise.
+The test suite uses in-memory databases and test credentials. Run the
+[backend CI checks](../.github/workflows/backend.yml) locally with the Maven wrapper.
+
+```bash
+./mvnw spotless:check
+./mvnw verify
+```
 
 ### Versioned OpenAPI contract
 
@@ -56,10 +98,12 @@ credentials. It normalizes the mock server URL and object key order. `./mvnw
 verify` regenerates and compares the result byte for byte. Commit contract
 changes with their controller or DTO changes so consumers can review the diff.
 
-Consumers should fetch the contract at an exact Cloud Page commit:
+Pin the contract to an exact Cloud Page commit. This example uses the
+current checkout. Record the revision and checksum alongside your client.
 
 ```bash
-git show <cloud-page-commit>:backend/openapi/cloud-page-v1.json > cloud-page.json
+CLOUD_PAGE_COMMIT="$(git rev-parse HEAD)"
+git show "$CLOUD_PAGE_COMMIT:backend/openapi/cloud-page-v1.json" > cloud-page.json
 sha256sum cloud-page.json
 ```
 
@@ -88,12 +132,6 @@ rolling back the application restores the earlier concurrency behavior without c
 
 Run the concurrent quota regressions with `./mvnw -Dtest=StorageQuotaConcurrencyTest test`.
 
-Run all backend tests with:
-
-```bash
-./mvnw test
-```
-
 ---
 
 ## Package Structure
@@ -113,19 +151,18 @@ The project is organized into the following packages:
 
 ## ClamAV
 
-Cloud Page supports ClamAV for scanning uploaded files for viruses.
-
-Virus scanning is disabled by default, so the application can run locally without a ClamAV service.
-
-To enable virus scanning, set:
+Folder scans are disabled by default. To enable them, configure a reachable
+ClamAV daemon in [application.properties](src/main/resources/application.properties)
+or supply the equivalent Spring environment variables.
 
 ```properties
 cloudpage.virus-scan.enabled=true
+cloudpage.virus-scan.host=localhost
+cloudpage.virus-scan.port=3310
 ```
 
-Then configure the ClamAV host and port in the application configuration.
-
-Refer to the project configuration for any settings related to enabling or disabling file scanning.
+An authenticated user can start an asynchronous folder scan with
+`POST /api/files/scan` and check its progress with `GET /api/files/scan/{jobId}`.
 
 ## Search
 
@@ -279,56 +316,7 @@ use the existing listing, download, and upload rate-limit budgets respectively.
 
 ---
 
-## Local Development
-
-Cloud Page relies on the **Vault Web Docker setup** for PostgreSQL and pgAdmin. Make sure you have the **Vault Web environment running** before starting Cloud Page.
-
----
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/Vault-Web/cloud-page.git
-cd cloud-page
-````
-
----
-
-### 2. Configure `.env`
-
-Create a `.env` file in the root directory with:
-
-```env
-# Development access-token signing key, shared with Vault Web
-JWT_SECRET=
-````
-
-> 📝 Make sure **PostgreSQL from the Vault Web Docker setup is running** before starting Cloud Page.
-> Run `docker compose up -d` in the Vault Web repository if not already running.
-> The database credentials are inherited from the Vault Web `.env` setup.
-> Do **not** use production secrets during local development.
-> Generate a development key with `openssl rand -hex 32` and load the private `.env`
-> into the environment of both services before starting them.
-
----
-
-### 3. Start the Backend
-
-The backend runs on port `8090` (can be changed in `application.properties`).
-Make sure the Vault Web Docker stack is already running (PostgreSQL & pgAdmin).
-
-```bash
-./mvnw spring-boot:run
-```
-
-Then visit:
-
-* API Base: [https://localhost:8090](https://localhost:8090)
-* Swagger UI: [https://localhost:8090/swagger-ui.html](https://localhost:8090/swagger-ui.html)
-
----
-
-# Duplicate-content hints
+## Duplicate-content hints
 
 `POST /api/files/upload` returns an additive JSON response after a successful save:
 
@@ -344,7 +332,7 @@ Then visit:
 Matches are based on SHA-256 and limited to the authenticated owner's storage root.
 Empty files, the uploaded path itself, trash and symbolic links are excluded. Content
 matches do not reject an upload. Duplicate-content hints are separate from the
-duplicate-filename protection introduced by PR #186.
+duplicate-filename protection.
 
 Folder badges can be requested with
 `GET /api/folders/content?page=0&size=50&includeDuplicates=true`. The flag defaults
@@ -378,6 +366,7 @@ its bytes and is separate from this advisory scan budget.
 Share uploads do not return owner-wide duplicate hints and therefore skip both
 the duplicate scan and the extra checksum calculation entirely.
 
-Deploy this PR independently first. The frontend integration for upload warnings
-and optional badges is separate. Before enabling the stricter name-conflict
-behavior in backend PR #186, deploy the editor changes in Vault-Web/vault-web #400.
+The backend can return hints before the portal displays warnings or badges.
+When upgrading an older stack, deploy the
+[portal editor changes](https://github.com/Vault-Web/vault-web/pull/400)
+before enabling [stricter file name conflicts](https://github.com/Vault-Web/cloud-page/pull/186).
