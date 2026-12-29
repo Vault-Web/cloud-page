@@ -26,6 +26,8 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class FolderServiceTest {
 
@@ -402,17 +404,20 @@ class FolderServiceTest {
     assertEquals(1, result.getContent().size());
   }
 
-  @Test
-  void getFolderContentPage_pageBeyondData_returnsEmptyContent() throws IOException {
+  // The last two offsets would wrap to a negative index or back to zero in int arithmetic.
+  @ParameterizedTest
+  @CsvSource({"1, 1", "5, 10", "2147483647, 2", "65536, 65536"})
+  void getFolderContentPage_pageBeyondData_returnsEmptyContent(int page, int size)
+      throws IOException {
     Files.writeString(tempDir.resolve("file1.txt"), "content1");
 
     PageResponseDto<FolderContentItemDto> result =
-        folderService.getFolderContentPage(tempDir.toString(), "", 5, 10, null);
+        folderService.getFolderContentPage(tempDir.toString(), "", page, size, null);
 
     assertNotNull(result);
     assertEquals(1, result.getTotalElements());
     assertEquals(1, result.getTotalPages());
-    assertEquals(5, result.getPageNumber());
+    assertEquals(page, result.getPageNumber());
     assertTrue(result.getContent().isEmpty());
   }
 

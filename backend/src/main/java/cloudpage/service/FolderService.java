@@ -428,16 +428,16 @@ public class FolderService {
               .collect(Collectors.toList());
     }
 
+    int totalElements = items.size();
+    int totalPages = Math.ceilDiv(totalElements, size);
+    long fromIndex = (long) page * size;
+    if (fromIndex >= totalElements) {
+      return new PageResponseDto<>(List.of(), totalElements, totalPages, page);
+    }
+
     applySorting(items, sort);
-
-    long totalElements = items.size();
-    int totalPages = (int) Math.ceil(totalElements / (double) size);
-
-    int fromIndex = page * size;
-    int toIndex = Math.min(fromIndex + size, items.size());
-
-    List<FolderContentItemDto> pageContent =
-        fromIndex >= items.size() ? List.of() : items.subList(fromIndex, toIndex);
+    int toIndex = (int) Math.min(fromIndex + size, totalElements);
+    List<FolderContentItemDto> pageContent = items.subList((int) fromIndex, toIndex);
 
     if (includeDuplicates) {
       markDuplicatesForPage(rootReal, folder, pageContent);
